@@ -1,0 +1,14 @@
+reference-12-souvenir-claim.png
+images/certificate-shield.png
+images/souvenir-hero-art.png
+icons/back.svg
+icons/bulb.svg
+icons/check-green.svg
+icons/gift.svg
+icons/location.svg
+icons/lock.svg
+icons/pen.svg
+icons/person.svg
+icons/rule.svg
+icons/shield-small.svg
+icons/truck.svg

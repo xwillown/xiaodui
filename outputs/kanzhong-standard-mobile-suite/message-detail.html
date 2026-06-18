@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>消息详情 - 看中小队</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#2b1712;background:#f7efe9}.phone{width:100%;max-width:640px;margin:0 auto;min-height:100vh;padding:22px 24px 34px;background:linear-gradient(135deg,#fffaf6 0%,#fff 52%,#fff1e8 100%)}button,a{font:inherit;color:inherit;text-decoration:none}button{border:0;background:none;padding:0}.topbar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:12px;margin-bottom:18px}.back{width:44px;height:44px;display:grid;place-items:center}.back:before{content:"";width:17px;height:17px;border-left:4px solid #2b1712;border-bottom:4px solid #2b1712;transform:rotate(45deg)}h1{margin:0;text-align:center;font-size:30px;font-weight:950}.card{border:1px solid #f0ddd2;border-radius:18px;background:rgba(255,255,255,.9);box-shadow:0 12px 30px rgba(91,49,30,.06);overflow:hidden}.hero{position:relative;min-height:190px;padding:26px 28px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:20px;align-items:center;text-align:left;background:radial-gradient(circle at 88% 10%,rgba(255,196,138,.34) 0 18%,transparent 38%),linear-gradient(135deg,#fff8f1 0%,#fff 48%,#fff0e6 100%);overflow:hidden}.hero::before{content:"";position:absolute;right:-34px;top:-28px;width:168px;height:168px;border-radius:50%;background:linear-gradient(145deg,rgba(255,96,90,.11),rgba(245,170,68,.16))}.score{position:absolute;right:22px;bottom:20px;height:34px;padding:0 14px;display:flex;align-items:center;border-radius:999px;background:#fff4eb;border:1px solid #f3cdb8;color:#f0443f;font-size:16px;font-weight:900}.badge{position:relative;z-index:1;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffe27b,#f3a72d 52%,#d86b1d);border:5px solid #fff7ed;box-shadow:0 14px 30px rgba(216,106,28,.25),inset 0 0 0 2px rgba(255,255,255,.34)}.badge img{width:54px;height:54px;filter:drop-shadow(0 3px 4px rgba(112,55,9,.32))}.badge::before,.badge::after{content:"";position:absolute;width:28px;height:42px;bottom:-22px;background:linear-gradient(180deg,#ff6b5f,#de2f30);clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);z-index:-1}.badge::before{left:18px;transform:rotate(9deg)}.badge::after{right:18px;transform:rotate(-9deg)}.hero h2{position:relative;z-index:1;margin:0 0 10px;font-size:29px;line-height:1.22;color:#421811}.hero h2:before{content:"已确认";display:inline-flex;height:25px;padding:0 10px;margin:0 0 9px;align-items:center;border-radius:999px;background:#e9f8ee;color:#2c9a48;font-size:14px;font-weight:800;vertical-align:middle}.hero p{position:relative;z-index:1;margin:0;color:#7b6257;font-size:16px;line-height:1.7;padding-right:84px}.content{padding:22px}.meta{display:flex;justify-content:space-between;gap:16px;color:#9a8880;font-size:14px;border-bottom:1px solid #f1e3dc;padding-bottom:16px}.notice{margin:18px 0;padding:16px;border-radius:14px;background:#fff7eb;color:#87542e;line-height:1.7}.detail-title{font-size:19px;font-weight:950;margin:18px 0 8px}.product{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;margin-top:16px;padding:12px;border:1px solid #f0ddd2;border-radius:14px;background:#fff}.product img{width:96px;height:96px;border-radius:12px;object-fit:cover}.product h3{margin:0 0 8px;font-size:18px}.product p{margin:0;color:#7a6258;line-height:1.5}.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}.btn{height:50px;border-radius:999px;border:1px solid #ff5652;color:#ef3c39;font-weight:900;font-size:17px}.btn.primary{border:0;background:linear-gradient(135deg,#ff665f,#f32f31);color:#fff;box-shadow:0 12px 22px rgba(244,50,51,.18)}.timeline{margin-top:16px;display:grid;gap:10px}.step{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;color:#6d5b54}.dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#ff4f4f;color:#fff;font-size:14px;font-weight:900}.dot.gray{background:#d8d8d8}.footer-note{margin-top:18px;text-align:center;color:#9a8880;font-size:14px}@media(max-width:430px){.phone{padding:18px 16px 30px}.hero{min-height:178px;grid-template-columns:82px minmax(0,1fr);gap:14px;padding:22px 18px}.badge{width:72px;height:72px}.badge img{width:44px;height:44px}.hero h2{font-size:24px}.hero p{font-size:14px;line-height:1.6;padding-right:0}.score{right:16px;bottom:14px;height:30px;font-size:13px;padding:0 10px}.actions{grid-template-columns:1fr}.content{padding:18px}.product{grid-template-columns:84px 1fr}.product img{width:84px;height:84px}}
+  </style>
+  <link rel="stylesheet" href="mobile-adapt.css">
+</head>
+<body>
+  <main class="phone">
+    <header class="topbar"><button class="back" data-action="back" aria-label="返回"></button><h1>消息详情</h1><button data-action="list">列表</button></header>
+    <section class="card">
+      <div class="hero">
+        <div class="badge"><img src="message-assets/check.svg" alt=""></div>
+        <div><h2>队长已确认你的真实反馈</h2><p>这条反馈已计入小凤小队贡献，也会同步到产品榜。</p></div>
+        <span class="score">+20 贡献值</span>
+      </div>
+      <div class="content">
+        <div class="meta"><span>来自：小凤小队</span><span>今天 10:28</span></div>
+        <div class="notice">恭喜你，本次真实反馈已通过队长确认，获得 <b>+20 贡献值</b>。继续参与产品反馈，可以解锁更多证书和小队纪念品。</div>
+        <div class="detail-title">相关产品</div>
+        <div class="product" data-action="product"><img src="product-assets/images/product-main.png" alt=""><div><h3>氨基酸柔顺洗发水套装</h3><p>温和清洁 · 柔顺蓬松不毛躁<br>本产品榜奖金池 ￥1,000</p></div></div>
+        <div class="detail-title">进度变化</div>
+        <div class="timeline"><div class="step"><span class="dot">✓</span><span>真实反馈审核通过</span><b>+20</b></div><div class="step"><span class="dot">2</span><span>真实体验官证书进度</span><b>2/3</b></div><div class="step"><span class="dot gray">3</span><span>再完成 1 条反馈即可申请证书</span><span></span></div></div>
+        <div class="actions"><button class="btn" data-action="certificate">查看证书</button><button class="btn primary" data-action="team">进入小队</button></div>
+      </div>
+    </section>
+    <p class="footer-note">消息会保留在列表中，方便你回看重要进度。</p>
+  </main>
+
+<script>
+document.addEventListener('click', function(event){
+  const el = event.target.closest('[data-action]');
+  if(!el) return;
+  const map = {
+    back: 'index.html',
+    list: 'message-list.html',
+    detail: 'message-detail.html',
+    team: 'team.html',
+    product: 'product.html',
+    certificate: 'certificate.html',
+    rules: 'rules.html'
+  };
+  const href = map[el.dataset.action];
+  if(href){ event.preventDefault(); location.href = href; }
+});
+</script>
+
+</body>
+</html>

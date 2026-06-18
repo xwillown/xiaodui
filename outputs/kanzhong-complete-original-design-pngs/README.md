@@ -1,0 +1,40 @@
+# 看中小队完整原始设计图 PNG
+
+这份文件夹包含一整套手机端原始设计图，共 14 张。
+
+- `01-home.png` 首页
+- `02-team.png` 小队页
+- `03-product.png` 产品页
+- `04-mine.png` 我的页
+- `05-login.png` 登录/注册
+- `06-profile-setup.png` 头像昵称设置
+- `07-identity.png` 完善认证资料
+- `08-switch-team.png` 切换小队
+- `09-leaderboard.png` 小队榜单
+- `10-recommend-product.png` 推荐产品
+- `11-feedback.png` 写真实反馈
+- `12-souvenir-claim.png` 小队纪念品领取
+- `13-certificate.png` 荣誉证书
+- `14-rules.png` 规则说明
+- `15-products-list.png` 产品列表/全部活动产品
+- `16-product-leaderboard.png` 单个产品榜单详情
+- `17-all-certificates.png` 全部证书
+- `18-my-teams-management.png` 我的小队管理
+- `19-captain-dashboard.png` 队长工作台
+- `20-submit-success.png` 提交成功
+- `21-upload-proof.png` 上传图片/凭证
+- `22-souvenir-progress.png` 纪念品领取进度
+- `23-team-settings.png` 小队设置
+- `24-product-library.png` 产品库管理
+- `25-select-monthly-products.png` 选择本月活动产品
+- `26-review-recommendations.png` 审核成员推荐产品
+- `27-review-feedback.png` 审核真实反馈
+- `28-certificate-settings.png` 证书发放设置
+- `29-souvenir-settings.png` 小队纪念品设置
+- `30-bonus-ranking-settings.png` 奖金池与榜单配置
+- `31-team-action-modals.png` 小队加入/退出/重复产品弹窗
+- `32-feedback-upload-modals.png` 反馈/上传/补充资料弹窗
+- `33-certificate-souvenir-reminder-modals.png` 证书/纪念品/开播提醒弹窗
+- `34-captain-review-config-modals.png` 队长审核/配置弹窗
+
+说明：前 4 张为已确认主页面设计图，后续页面按同一视觉风格补充设计。

@@ -1,0 +1,14 @@
+reference-07-identity.png
+images/hero-flowers.png
+icons/back.svg
+icons/benefit-gift.svg
+icons/benefit-medal.svg
+icons/benefit-shield.svg
+icons/check.svg
+icons/gift-card.svg
+icons/heart-card.svg
+icons/leader-card.svg
+icons/location.svg
+icons/lock.svg
+icons/shield.svg
+icons/upload.svg

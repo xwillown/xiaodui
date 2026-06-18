@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>队长工作台 - 看中小队</title>
+  <style>
+    :root {
+      --red:#ff453f;
+      --brown:#35130f;
+      --muted:#665b57;
+      --line:#efded3;
+      --orange:#e98b1d;
+      --bg:#fffaf6;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      min-height:100vh;
+      color:var(--brown);
+      background:linear-gradient(180deg,#fffaf7 0%,#fffefa 48%,#fff8f1 100%);
+      font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+      overflow-x:hidden;
+    }
+    button { border:0; background:none; padding:0; font:inherit; color:inherit; cursor:pointer; }
+    .phone { width:100%; max-width:852px; margin:0 auto; padding:32px 30px 34px; }
+    .topbar { display:grid; grid-template-columns:56px 1fr auto; align-items:center; min-height:62px; gap:14px; }
+    .back { width:48px; height:48px; display:grid; place-items:center; }
+    .back img { width:38px; height:38px; }
+    h1 { margin:0; text-align:center; font-size:36px; font-weight:900; letter-spacing:0; }
+    .team-pill { height:58px; min-width:170px; border:1px solid #f0cbb6; border-radius:999px; background:#fff6ef; color:#df4337; display:flex; align-items:center; justify-content:center; gap:8px; font-size:24px; font-weight:800; }
+    .team-pill img { width:24px; height:24px; }
+    .hero {
+      margin-top:22px;
+      border:1px solid #f0d5c3;
+      border-radius:22px;
+      background:linear-gradient(110deg,#fff4e8 0%,#fffaf4 48%,#fff1df 100%);
+      overflow:hidden;
+      box-shadow:0 16px 34px rgba(88,46,24,.07);
+      position:relative;
+    }
+    .hero-top { min-height:240px; padding:28px 26px 18px; display:grid; grid-template-columns:170px minmax(0,1fr); align-items:center; gap:20px; position:relative; }
+    .hero-bg { position:absolute; right:0; top:0; width:330px; height:286px; object-fit:cover; opacity:.96; -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.35) 15%,#000 34%); mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.35) 15%,#000 34%); }
+    .avatar-wrap { width:166px; height:166px; border-radius:50%; border:5px solid #fff; position:relative; box-shadow:0 4px 18px rgba(104,57,35,.12); z-index:1; }
+    .avatar-wrap > img:not(.crown-badge) { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+    .crown-badge { position:absolute; right:-8px; bottom:-8px; width:60px; height:60px; }
+    .hero-copy { position:relative; z-index:1; max-width:420px; }
+    .hero-copy h2 { margin:0 0 18px; font-size:40px; font-weight:900; display:flex; align-items:center; gap:12px; white-space:nowrap; }
+    .leader-tag { color:#d88624; font-size:24px; font-weight:600; display:inline-flex; align-items:center; gap:6px; }
+    .leader-tag::before { content:""; width:32px; height:32px; background:url("captain-dashboard-assets/images/crown-badge.png") center/contain no-repeat; }
+    .hero-copy p { margin:0; color:#5e5551; font-size:25px; line-height:1.4; }
+    .heart { color:#ff7b70; font-size:34px; margin-left:12px; display:inline-block; transform:rotate(-18deg); }
+    .settings { position:absolute; top:35px; right:28px; z-index:2; height:42px; padding:0 14px; border:1px solid #ead7cb; border-radius:999px; background:rgba(255,255,255,.88); display:flex; align-items:center; gap:8px; font-size:18px; }
+    .settings img { width:22px; height:22px; }
+    .overview { position:relative; z-index:1; padding:28px 24px 30px; background:linear-gradient(180deg,rgba(255,255,255,.48),rgba(255,255,255,.92)); }
+    .section-title { display:flex; align-items:center; gap:8px; margin:0 0 26px; font-size:24px; color:#8d2d1b; font-weight:900; }
+    .section-title img { width:22px; height:22px; }
+    .stats { display:grid; grid-template-columns:repeat(6,1fr); }
+    .stat { min-width:0; min-height:104px; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:8px; border-right:1px solid #e9d8ce; text-align:center; }
+    .stat:last-child { border-right:0; }
+    .stat img { width:48px; height:48px; object-fit:contain; }
+    .stat span { color:#453633; font-size:17px; }
+    .stat b { font-size:30px; line-height:1; }
+    .stat b.red { color:var(--red); }
+    .card { margin-top:18px; border-radius:22px; border:1px solid #f1e2d9; background:rgba(255,255,255,.96); box-shadow:0 14px 32px rgba(88,46,24,.055); padding:24px; }
+    .card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+    .card-head h2 { margin:0; font-size:28px; font-weight:900; }
+    .card-head button { color:#5f5550; font-size:19px; display:flex; align-items:center; gap:4px; }
+    .card-head button img { width:22px; height:22px; }
+    .quick-grid { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--line); }
+    .quick-item { min-height:164px; padding:18px 12px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; }
+    .quick-item:nth-child(3n) { border-right:0; }
+    .quick-item:nth-last-child(-n+3) { border-bottom:0; }
+    .quick-item img { width:66px; height:66px; object-fit:contain; }
+    .quick-item b { font-size:23px; }
+    .quick-item span { color:#756a66; font-size:17px; }
+    .todo-list { border:1px solid #f0e1d8; border-radius:18px; overflow:hidden; }
+    .todo-row { width:100%; min-height:90px; padding:16px 16px 16px 12px; display:grid; grid-template-columns:58px minmax(0,1fr) auto auto 24px; gap:12px; align-items:center; text-align:left; background:#fff; border-bottom:1px solid #eee0d8; }
+    .todo-row:last-child { border-bottom:0; }
+    .todo-row > img { width:48px; height:48px; object-fit:contain; }
+    .todo-row h3 { margin:0 0 7px; font-size:23px; font-weight:900; }
+    .todo-row p { margin:0; color:#716761; font-size:17px; }
+    .priority { display:inline-flex; height:27px; padding:0 8px; align-items:center; border-radius:8px; border:1px solid #ffbeb0; color:#f24b43; font-size:16px; font-weight:500; background:#fff5f2; margin-left:6px; vertical-align:2px; }
+    .todo-row strong { color:var(--red); font-size:25px; }
+    .todo-row em { color:#6d625d; font-style:normal; font-size:18px; white-space:nowrap; }
+    .todo-row i { color:#8f7f76; font-size:34px; font-style:normal; }
+    .more { margin:18px auto 0; height:42px; min-width:190px; border-radius:999px; background:#fff7f0; color:#9a4c2b; display:flex; align-items:center; justify-content:center; gap:6px; font-size:19px; }
+    .data-grid { display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid transparent; }
+    .data-item { min-height:122px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; text-align:center; border-right:1px solid #eadbd2; }
+    .data-item:last-child { border-right:0; }
+    .data-item img { width:40px; height:40px; }
+    .data-item span { color:#4c423e; font-size:18px; }
+    .data-item b { font-size:36px; }
+    .data-item b.green { color:#209235; }
+    .data-item p { margin:0; color:#8a817d; font-size:17px; }
+    .data-item em { color:var(--red); font-style:normal; margin-left:4px; }
+    .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none; transition:.25s ease; background:rgba(48,21,17,.9); color:#fff; padding:12px 22px; border-radius:999px; font-size:17px; z-index:20; white-space:nowrap; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    @media (max-width:720px) {
+      .phone { width:100vw; max-width:100vw; padding:24px 16px 28px; overflow:hidden; }
+      .topbar { grid-template-columns:42px minmax(0,1fr) 108px; }
+      h1 { font-size:28px; }
+      .team-pill { min-width:0; width:102px; height:44px; font-size:15px; overflow:hidden; }
+      .hero-top { grid-template-columns:92px minmax(0,1fr); min-height:170px; padding:20px 18px; overflow:hidden; }
+      .hero-bg { width:190px; height:170px; opacity:.42; }
+      .avatar-wrap { width:86px; height:86px; border-width:3px; }
+      .crown-badge { width:34px; height:34px; }
+      .hero-copy { max-width:230px; }
+      .hero-copy h2 { font-size:25px; margin-bottom:8px; }
+      .leader-tag { font-size:16px; }
+      .leader-tag::before { width:24px; height:24px; }
+      .hero-copy p { font-size:16px; }
+      .settings { top:16px; right:14px; height:34px; font-size:0; padding:0 9px; }
+      .overview { padding:20px 14px; }
+      .section-title { font-size:20px; margin-bottom:16px; }
+      .stats { grid-template-columns:repeat(3,1fr); row-gap:16px; }
+      .stat { border-right:0; min-height:92px; }
+      .stat img { width:42px; height:42px; }
+      .stat span { font-size:14px; }
+      .stat b { font-size:24px; }
+      .card { padding:18px 14px; }
+      .card-head h2 { font-size:23px; }
+      .card-head button { font-size:15px; }
+      .quick-grid { grid-template-columns:repeat(2,1fr); }
+      .quick-item,.quick-item:nth-child(3n),.quick-item:nth-last-child(-n+3) { border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+      .quick-item:nth-child(2n) { border-right:0; }
+      .quick-item:nth-last-child(-n+2) { border-bottom:0; }
+      .quick-item { min-height:132px; }
+      .quick-item img { width:54px; height:54px; }
+      .quick-item b { font-size:18px; }
+      .quick-item span { font-size:13px; }
+      .todo-row { grid-template-columns:46px minmax(0,1fr) auto 18px; gap:9px; padding:13px 10px; }
+      .todo-row > img { width:40px; height:40px; }
+      .todo-row h3 { font-size:17px; }
+      .todo-row p { font-size:13px; }
+      .todo-row em { display:none; }
+      .todo-row strong { font-size:20px; }
+      .priority { font-size:12px; height:22px; }
+      .data-grid { grid-template-columns:repeat(2,1fr); row-gap:16px; }
+      .data-item { border-right:0; min-height:104px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <header class="topbar">
+      <button class="back" data-action="back"><img src="captain-dashboard-assets/icons/back.svg" alt="返回"></button>
+      <h1>队长工作台</h1>
+      <button class="team-pill" data-action="switch">小凤小队 <img src="captain-dashboard-assets/icons/down.svg" alt=""></button>
+    </header>
+
+    <section class="hero">
+      <img class="hero-bg" src="captain-dashboard-assets/images/hero-gifts.png" alt="">
+      <div class="hero-top">
+        <div class="avatar-wrap"><img src="captain-dashboard-assets/images/captain-avatar.png" alt=""><img class="crown-badge" src="captain-dashboard-assets/images/crown-badge.png" alt=""></div>
+        <div class="hero-copy">
+          <h2>小凤小队 <span class="leader-tag">队长</span></h2>
+          <p>一起选好物，认真反馈拿认可 <span class="heart">♡</span></p>
+        </div>
+        <button class="settings" data-action="settings"><img src="captain-dashboard-assets/icons/settings.svg" alt="">小队设置 〉</button>
+      </div>
+      <div class="overview">
+        <div class="section-title">本月运营概览 <img src="captain-dashboard-assets/icons/info.svg" alt=""></div>
+        <div class="stats">
+          <div class="stat"><img src="captain-dashboard-assets/icons/trophy.svg" alt=""><span>本月总奖金</span><b class="red">¥8,000</b></div>
+<div class="stat"><img src="captain-dashboard-assets/icons/bag.svg" alt=""><span>活动产品</span><b class="">8/10</b></div>
+<div class="stat"><img src="captain-dashboard-assets/icons/doc.svg" alt=""><span>待审核推荐</span><b class="">12</b></div>
+<div class="stat"><img src="captain-dashboard-assets/icons/chat.svg" alt=""><span>待审核推荐</span><b class="">38</b></div>
+<div class="stat"><img src="captain-dashboard-assets/icons/shield.svg" alt=""><span>待发证书</span><b class="">9</b></div>
+<div class="stat"><img src="captain-dashboard-assets/icons/gift.svg" alt=""><span>纪念品申请</span><b class="">6</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>快捷操作</h2></div>
+      <div class="quick-grid">
+        <button class="quick-item" data-href="products-list.html"><img src="captain-dashboard-assets/icons/select-product.svg" alt=""><b>选择本月产品</b><span>从产品库中选择</span></button>
+<button class="quick-item" data-href="#todo-product"><img src="captain-dashboard-assets/icons/review-product.svg" alt=""><b>审核推荐</b><span>查看队员推荐产品</span></button>
+<button class="quick-item" data-href="#todo-feedback"><img src="captain-dashboard-assets/icons/review-feedback.svg" alt=""><b>审核反馈</b><span>审核队员真实反馈</span></button>
+<button class="quick-item" data-href="all-certificates.html"><img src="captain-dashboard-assets/icons/certificate.svg" alt=""><b>设置证书</b><span>配置证书规则</span></button>
+<button class="quick-item" data-href="souvenir-claim.html"><img src="captain-dashboard-assets/icons/prize.svg" alt=""><b>设置纪念品</b><span>设置小队纪念品</span></button>
+<button class="quick-item" data-href="leaderboard.html"><img src="captain-dashboard-assets/icons/fund.svg" alt=""><b>榜单奖金配置</b><span>配置奖金分配规则</span></button>
+      </div>
+    </section>
+
+    <section class="card" id="todo">
+      <div class="card-head"><h2>今日待办</h2><button data-action="sort">按优先级排序 <img src="captain-dashboard-assets/icons/down.svg" alt=""></button></div>
+      <div class="todo-list">
+        <button class="todo-row" data-action="todo">
+          <img src="captain-dashboard-assets/icons/star-card.svg" alt="">
+          <div><h3>审核队员推荐产品 <span class="priority">高优先级</span></h3><p>及时审核，优质产品可纳入产品库</p></div>
+          <strong>12</strong><em>个待处理</em><i>›</i>
+        </button>
+<button class="todo-row" data-action="todo">
+          <img src="captain-dashboard-assets/icons/message-card.svg" alt="">
+          <div><h3>审核队员真实反馈 <span class="priority">高优先级</span></h3><p>真实反馈是小队活动的核心</p></div>
+          <strong>38</strong><em>条待处理</em><i>›</i>
+        </button>
+<button class="todo-row" data-action="todo">
+          <img src="captain-dashboard-assets/icons/certificate.svg" alt="">
+          <div><h3>证书审核与发放 <span class="priority">中优先级</span></h3><p>审核通过后可发放证书</p></div>
+          <strong>9</strong><em>个待发放</em><i>›</i>
+        </button>
+<button class="todo-row" data-action="todo">
+          <img src="captain-dashboard-assets/icons/gift.svg" alt="">
+          <div><h3>纪念品申请审核 <span class="priority">中优先级</span></h3><p>确认条件后安排发放</p></div>
+          <strong>6</strong><em>份待处理</em><i>›</i>
+        </button>
+<button class="todo-row" data-action="todo">
+          <img src="captain-dashboard-assets/icons/review-product.svg" alt="">
+          <div><h3>本月活动产品调整 <span class="priority">低优先级</span></h3><p>可调整或替换产品（上限10个）</p></div>
+          <strong>2</strong><em>个可调整</em><i>›</i>
+        </button>
+      </div>
+      <button class="more" data-action="all-todo">查看全部待办 <img src="captain-dashboard-assets/icons/down.svg" alt=""></button>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>小队数据 <small style="font-size:18px;color:#7a716d;font-weight:500;">（更新至今日 12:00）</small></h2><button data-action="more-data">查看更多数据 〉</button></div>
+      <div class="data-grid">
+        <div class="data-item"><img src="captain-dashboard-assets/icons/user-add.svg" alt=""><span>新增队员</span><b class="">18</b><p>较昨日 <em>+6</em></p></div>
+<div class="data-item"><img src="captain-dashboard-assets/icons/chat.svg" alt=""><span>新增反馈</span><b class="">56</b><p>较昨日 <em>+12</em></p></div>
+<div class="data-item"><img src="captain-dashboard-assets/icons/flame.svg" alt=""><span>产品参与</span><b class="">236</b><p>较昨日 <em>+28</em></p></div>
+<div class="data-item"><img src="captain-dashboard-assets/icons/trend.svg" alt=""><span>榜单变化</span><b class="green">↑ 3</b><p>较昨日上升 <em></em></p></div>
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast">已更新</div>
+  <script>
+    const toast = document.getElementById('toast');
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 1400);
+    }
+    document.addEventListener('click', event => {
+      const quick = event.target.closest('[data-href]');
+      if (quick) {
+        const href = quick.dataset.href;
+        if (href && !href.startsWith('#')) location.href = href;
+        else showToast(quick.querySelector('b')?.textContent || '已打开');
+        return;
+      }
+      if (event.target.closest('[data-action="back"]')) { location.href = 'team.html'; return; }
+      if (event.target.closest('[data-action="switch"]')) { location.href = 'switch-team.html'; return; }
+      if (event.target.closest('[data-action="settings"]')) { showToast('打开小队设置'); return; }
+      if (event.target.closest('[data-action="todo"]')) { showToast('进入待办处理'); return; }
+      if (event.target.closest('[data-action="sort"]')) { showToast('已按优先级排序'); return; }
+      if (event.target.closest('[data-action="all-todo"]')) { showToast('展示全部待办'); return; }
+      if (event.target.closest('[data-action="more-data"]')) { showToast('查看更多小队数据'); return; }
+    });
+  </script>
+</body>
+</html>

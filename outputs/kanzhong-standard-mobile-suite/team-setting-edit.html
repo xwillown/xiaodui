@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>编辑小队设置 - 看中小队</title>
+  <style>
+    *{box-sizing:border-box;min-width:0}
+    html,body{margin:0;overflow-x:hidden;background:#fff8f3;color:#2e130e;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+    button,input,textarea{font:inherit}
+    button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .phone{width:100%;max-width:640px;margin:0 auto;min-height:100vh;padding:34px 24px 32px;background:linear-gradient(180deg,#fffaf7 0,#fff 62%,#fff 100%)}
+    .top{height:56px;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:26px}
+    .back{position:absolute;left:0;width:48px;height:48px;border:0;background:transparent;padding:4px}
+    .back img{width:100%;height:100%}
+    .title{font-size:30px;font-weight:900;letter-spacing:0}
+    .save-top{position:absolute;right:0;border:0;background:transparent;color:#ff453f;font-size:22px;font-weight:800;padding:8px 0}
+    .hero-tip{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:16px 18px;border:1px solid #f5d9c5;border-radius:16px;background:linear-gradient(90deg,#fff4e7,#fffaf5);color:#8b4b23;font-size:18px;line-height:1.5}
+    .hero-tip img{width:28px;height:28px;flex:0 0 auto}
+    .card{border:1px solid #efe0d7;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 12px 26px rgba(74,35,16,.05);padding:24px;margin-bottom:20px}
+    .label{display:flex;align-items:center;gap:8px;margin-bottom:13px;font-size:24px;font-weight:900}
+    .required{color:#ff403b}
+    .field{width:100%;height:62px;border:1px solid #eadfd8;border-radius:14px;background:#fff;padding:0 18px;color:#2e130e;font-size:22px;outline:0}
+    .field:focus,.area:focus{border-color:#ff635c;box-shadow:0 0 0 3px rgba(255,99,92,.08)}
+    .area{width:100%;height:156px;border:1px solid #eadfd8;border-radius:14px;background:#fff;padding:16px 18px;color:#2e130e;font-size:21px;line-height:1.55;resize:none;outline:0}
+    .count{text-align:right;margin-top:8px;color:#9a918c;font-size:16px}
+    .avatar-editor{display:grid;justify-items:center;gap:18px;padding:8px 0 2px}
+    .avatar-main{position:relative;width:188px;height:188px;border-radius:50%;padding:6px;border:2px solid #ff6159;background:#fff}
+    .avatar-main img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+    .camera{position:absolute;right:2px;bottom:6px;width:54px;height:54px;border:5px solid #fff;border-radius:50%;background:linear-gradient(135deg,#ff716a,#ff332f);display:grid;place-items:center;box-shadow:0 8px 18px rgba(244,61,56,.2)}
+    .camera img{width:28px;height:28px;border-radius:0;filter:brightness(0) invert(1)}
+    .upload-btn{height:48px;padding:0 28px;border:1.4px solid #ff5a52;border-radius:999px;background:#fff;color:#ff433d;font-size:20px;font-weight:850}
+    .avatar-list{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+    .avatar-option{position:relative;border:1px solid #f0ddd2;border-radius:16px;background:#fff;padding:8px}
+    .avatar-option img{display:block;width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover}
+    .avatar-option.active{border-color:#ff5a52;box-shadow:0 0 0 3px rgba(255,90,82,.08)}
+    .avatar-option.active::after{content:"";position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#ff4943}
+    .stepper{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;width:100%;height:64px;border:1px solid #eadfd8;border-radius:14px;overflow:hidden;background:#fff}
+    .stepper button{height:100%;border:0;background:#fff5ef;color:#b36b3e;font-size:34px}
+    .stepper strong{text-align:center;font-size:30px}
+    .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+    .chip{height:38px;padding:0 15px;border:1px solid #f0d4c0;border-radius:999px;background:#fff8f4;color:#9c5a2d;font-size:16px}
+    .notice{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:15px;border-radius:14px;background:#fff7eb;color:#8b5a2f;font-size:17px;line-height:1.55}
+    .notice img{width:24px;height:24px;flex:0 0 auto}
+    .preview{border:1px solid #f0ddd2;border-radius:18px;background:#fffdfb;padding:20px;margin-top:18px}
+    .preview-title{font-size:20px;font-weight:900;margin-bottom:12px}
+    .preview-card{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:#fff7f1}
+    .preview-card img{width:58px;height:58px;border-radius:50%;object-fit:cover}
+    .preview-card b{display:block;font-size:21px;margin-bottom:4px}
+    .preview-card span{display:block;color:#746a65;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .bottom-save{position:sticky;bottom:0;margin-top:28px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(255,255,255,0),#fff 26%)}
+    .save{width:100%;height:66px;border:0;border-radius:999px;background:linear-gradient(90deg,#ff524d,#f42627);color:#fff;font-size:25px;font-weight:950;box-shadow:0 12px 24px rgba(242,48,43,.18)}
+    .toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(120%);opacity:0;pointer-events:none;background:rgba(45,18,13,.88);color:#fff;padding:12px 20px;border-radius:28px;font-size:16px;transition:.24s;z-index:20}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    @media(max-width:420px){
+      .phone{padding:22px 18px 28px}
+      .title{font-size:26px}.save-top{font-size:18px}
+      .card{padding:20px}.label{font-size:22px}
+      .field{height:58px;font-size:20px}.area{font-size:19px}
+      .avatar-main{width:168px;height:168px}
+      .avatar-list{gap:9px}
+      .save{height:60px;font-size:22px}
+    }
+  </style>
+  <link rel="stylesheet" href="mobile-adapt.css">
+</head>
+<body>
+  <main class="phone">
+    <header class="top">
+      <button class="back" data-go="team-settings.html" aria-label="返回"><img src="team-settings-assets/icons/back.svg" alt=""></button>
+      <div class="title" id="pageTitle">编辑设置</div>
+      <button class="save-top" data-save>保存</button>
+    </header>
+
+    <div class="hero-tip"><img src="team-settings-assets/icons/shield-badge.svg" alt=""><span id="tipText">这些信息会展示在小队主页、成员列表和活动页面中。</span></div>
+
+    <section class="card" id="textPanel">
+      <div class="label"><span id="fieldLabel">小队名称</span><span class="required">*</span></div>
+      <input class="field" id="inputField" value="小凤小队" maxlength="20">
+      <textarea class="area" id="textareaField" maxlength="80">分享真实好物，陪你一起精致生活</textarea>
+      <div class="count" id="countText">4/20</div>
+      <div class="notice"><img src="team-settings-assets/icons/info.svg" alt=""><span id="noticeText">建议使用大家熟悉、容易辨认的名称。</span></div>
+    </section>
+
+    <section class="card" id="avatarPanel" hidden>
+      <div class="label">队长头像 <span class="required">*</span></div>
+      <div class="avatar-editor">
+        <div class="avatar-main"><img id="mainAvatar" src="team-settings-assets/images/captain-avatar.png" alt=""><span class="camera"><img src="team-settings-assets/icons/edit.svg" alt=""></span></div>
+        <button class="upload-btn">更换头像</button>
+      </div>
+      <div class="avatar-list">
+        <button class="avatar-option active"><img src="team-settings-assets/images/captain-avatar.png" alt=""></button>
+        <button class="avatar-option"><img src="team-settings-assets/images/avatar-small.png" alt=""></button>
+        <button class="avatar-option"><img src="team-settings-assets/images/captain-avatar.png" alt=""></button>
+        <button class="avatar-option"><img src="team-settings-assets/images/avatar-small.png" alt=""></button>
+      </div>
+      <div class="notice"><img src="team-settings-assets/icons/info.svg" alt=""><span>头像会展示在小队榜单、证书和成员反馈里，建议使用清晰正脸照片。</span></div>
+    </section>
+
+    <section class="card" id="limitPanel" hidden>
+      <div class="label">每月活动产品上限 <span class="required">*</span></div>
+      <div class="stepper">
+        <button id="minus" aria-label="减少">-</button>
+        <strong><span id="limitValue">10</span> 个</strong>
+        <button id="plus" aria-label="增加">+</button>
+      </div>
+      <div class="chips">
+        <button class="chip" data-limit="5">轻量 5 个</button>
+        <button class="chip" data-limit="10">默认 10 个</button>
+        <button class="chip" data-limit="15">扩展 15 个</button>
+      </div>
+      <div class="notice"><img src="team-settings-assets/icons/info.svg" alt=""><span>每月 1 号重置名额，队长可以从产品库中选择本月参与活动的产品。</span></div>
+    </section>
+
+    <section class="preview">
+      <div class="preview-title">页面展示预览</div>
+      <div class="preview-card">
+        <img src="team-settings-assets/images/captain-avatar.png" alt="">
+        <div><b id="previewName">小凤小队</b><span id="previewDesc">分享真实好物，陪你一起精致生活</span></div>
+      </div>
+    </section>
+
+    <div class="bottom-save"><button class="save" data-save>保存修改</button></div>
+  </main>
+  <div class="toast" id="toast">已保存</div>
+
+  <script>
+    const configs = {
+      name: {
+        title: '编辑小队名称',
+        label: '小队名称',
+        value: '小凤小队',
+        max: 20,
+        tip: '小队名称会展示在首页、小队页和成员证书中。',
+        notice: '建议使用大家熟悉、容易辨认的名称。'
+      },
+      desc: {
+        title: '编辑小队介绍',
+        label: '小队介绍',
+        value: '分享真实好物，陪你一起精致生活',
+        max: 40,
+        area: true,
+        tip: '介绍会出现在小队主页和成员加入页面。',
+        notice: '一句话说明这个小队的风格，让队员更容易理解。'
+      },
+      welcome: {
+        title: '编辑入队欢迎语',
+        label: '入队欢迎语',
+        value: '欢迎加入小凤小队～一起分享好物、认真反馈，解锁证书和专属纪念品！',
+        max: 80,
+        area: true,
+        tip: '成员加入小队后会看到这段欢迎语。',
+        notice: '欢迎语可以更亲近一点，告诉队员接下来可以做什么。'
+      }
+    };
+    const params = new URLSearchParams(location.search);
+    const type = params.get('type') || 'name';
+    const pageTitle = document.getElementById('pageTitle');
+    const tipText = document.getElementById('tipText');
+    const textPanel = document.getElementById('textPanel');
+    const avatarPanel = document.getElementById('avatarPanel');
+    const limitPanel = document.getElementById('limitPanel');
+    const input = document.getElementById('inputField');
+    const area = document.getElementById('textareaField');
+    const count = document.getElementById('countText');
+    const label = document.getElementById('fieldLabel');
+    const notice = document.getElementById('noticeText');
+    const previewName = document.getElementById('previewName');
+    const previewDesc = document.getElementById('previewDesc');
+    const toast = document.getElementById('toast');
+    const limitValue = document.getElementById('limitValue');
+
+    function showToast(text){
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1200);
+    }
+
+    function updateCount(el, max){
+      count.textContent = `${el.value.length}/${max}`;
+      if (type === 'name') previewName.textContent = el.value || '小凤小队';
+      if (type === 'desc' || type === 'welcome') previewDesc.textContent = el.value || '分享真实好物，陪你一起精致生活';
+    }
+
+    if (type === 'avatar') {
+      pageTitle.textContent = '更换队长头像';
+      tipText.textContent = '队长头像会展示在小队主页、榜单和审核页面中。';
+      textPanel.hidden = true;
+      avatarPanel.hidden = false;
+    } else if (type === 'limit') {
+      pageTitle.textContent = '活动产品上限';
+      tipText.textContent = '设置队长每月最多可选择多少个活动产品。';
+      textPanel.hidden = true;
+      limitPanel.hidden = false;
+    } else {
+      const cfg = configs[type] || configs.name;
+      pageTitle.textContent = cfg.title;
+      tipText.textContent = cfg.tip;
+      label.textContent = cfg.label;
+      notice.textContent = cfg.notice;
+      input.maxLength = cfg.max;
+      area.maxLength = cfg.max;
+      input.hidden = !!cfg.area;
+      area.hidden = !cfg.area;
+      const active = cfg.area ? area : input;
+      active.value = cfg.value;
+      updateCount(active, cfg.max);
+      active.addEventListener('input', () => updateCount(active, cfg.max));
+    }
+
+    document.querySelectorAll('.avatar-option').forEach(option => {
+      option.addEventListener('click', () => {
+        document.querySelectorAll('.avatar-option').forEach(item => item.classList.remove('active'));
+        option.classList.add('active');
+        document.getElementById('mainAvatar').src = option.querySelector('img').src;
+      });
+    });
+
+    function setLimit(value){
+      const next = Math.max(1, Math.min(20, value));
+      limitValue.textContent = next;
+    }
+    document.getElementById('minus').addEventListener('click', () => setLimit(Number(limitValue.textContent) - 1));
+    document.getElementById('plus').addEventListener('click', () => setLimit(Number(limitValue.textContent) + 1));
+    document.querySelectorAll('[data-limit]').forEach(chip => chip.addEventListener('click', () => setLimit(Number(chip.dataset.limit))));
+
+    document.querySelectorAll('[data-save]').forEach(btn => btn.addEventListener('click', () => {
+      showToast('已保存修改');
+      setTimeout(() => location.href = 'team-settings.html', 450);
+    }));
+    document.querySelectorAll('[data-go]').forEach(btn => btn.addEventListener('click', () => location.href = btn.dataset.go));
+  </script>
+  <script src="modal-overlay.js"></script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>我的小队 - 看中小队</title>
+  <style>
+    :root {
+      --red:#ff4d49;
+      --brown:#32130f;
+      --muted:#746a66;
+      --line:#efddd3;
+      --bg:#fffaf6;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      min-height:100vh;
+      font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+      color:var(--brown);
+      background:linear-gradient(180deg,#fffaf6 0%,#fffefd 50%,#fff8f3 100%);
+      overflow-x:hidden;
+    }
+    button,input { font:inherit; color:inherit; }
+    button { border:0; background:none; cursor:pointer; }
+    .phone { width:100%; max-width:853px; margin:0 auto; padding:34px 30px 24px; }
+    .topbar { display:grid; grid-template-columns:58px 1fr auto; align-items:center; min-height:58px; gap:12px; }
+    .back { width:48px; height:48px; display:grid; place-items:center; }
+    .back img { width:38px; height:38px; }
+    .title { margin:0; text-align:center; font-size:36px; font-weight:900; }
+    .manage { height:54px; min-width:118px; border:1px solid #ecd9cf; border-radius:999px; background:#fffaf7; display:flex; align-items:center; justify-content:center; gap:8px; font-size:22px; }
+    .manage img { width:28px; height:28px; }
+    .summary {
+      margin-top:26px;
+      min-height:210px;
+      border:1px solid #f0cfb6;
+      border-radius:20px;
+      background:linear-gradient(104deg,#fff7ef 0%,#fffdfb 65%,#fff2df 100%);
+      display:grid;
+      grid-template-columns:1.15fr .9fr .9fr;
+      padding:34px 24px 26px;
+      position:relative;
+      overflow:hidden;
+      box-shadow:0 14px 30px rgba(90,48,25,.055);
+    }
+    .summary::after { content:""; position:absolute; right:-8px; bottom:-6px; width:112px; height:112px; background:url("my-teams-assets/icons/flower.svg") center/contain no-repeat; opacity:.75; }
+    .summary-item { border-right:1px solid #ead4c5; padding:0 24px; position:relative; z-index:1; }
+    .summary-item:last-child { border-right:0; }
+    .summary-title { display:flex; align-items:center; gap:12px; font-size:24px; white-space:nowrap; }
+    .summary-title img { width:48px; height:48px; }
+    .summary-title b { font-size:34px; color:#1f100d; }
+    .summary-copy { margin:26px 0 0; color:#615954; font-size:22px; line-height:1.45; }
+    .summary-number { margin-top:20px; font-size:54px; color:var(--red); font-weight:900; line-height:1; }
+    .summary-number small { font-size:23px; color:var(--brown); font-weight:500; }
+    .claim-link { margin-top:20px; color:#894c2e; font-size:20px; text-align:right; }
+    .search {
+      margin-top:28px;
+      height:62px;
+      border:1px solid #e4d8d0;
+      border-radius:999px;
+      background:#fff;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding:0 24px;
+      box-shadow:0 8px 22px rgba(88,48,26,.04);
+    }
+    .search img { width:32px; height:32px; }
+    .search input { border:0; outline:0; width:100%; background:transparent; font-size:24px; }
+    .search input::placeholder { color:#aaa19d; }
+    .section-head { margin:38px 6px 18px; display:flex; align-items:center; justify-content:space-between; }
+    .section-head h2 { margin:0; font-size:31px; font-weight:900; }
+    .sort,.all-leaders { color:#5f5652; font-size:20px; display:flex; align-items:center; gap:6px; }
+    .sort img { width:22px; height:22px; }
+    .cards { display:flex; flex-direction:column; gap:16px; }
+    .team-card,.recommend-card {
+      border:1px solid #f0e0d7;
+      border-radius:18px;
+      background:rgba(255,255,255,.97);
+      box-shadow:0 12px 30px rgba(93,52,29,.06);
+      padding:18px 22px;
+      position:relative;
+      overflow:hidden;
+    }
+    .pin-label {
+      position:absolute;
+      right:18px;
+      top:16px;
+      height:36px;
+      padding:0 12px;
+      border-radius:8px;
+      background:#fff1e1;
+      color:#b86b2d;
+      border:1px solid #f0d2ad;
+      display:flex;
+      align-items:center;
+      gap:5px;
+      font-size:18px;
+    }
+    .pin-label img { width:20px; height:20px; }
+    .team-main { display:grid; grid-template-columns:126px minmax(0,1fr) 184px; align-items:center; gap:24px; }
+    .avatar { width:118px; height:118px; border-radius:50%; object-fit:cover; display:block; }
+    .copy h3 { margin:0 0 12px; font-size:29px; font-weight:900; display:flex; align-items:center; gap:10px; }
+    .copy h3 span { height:30px; padding:0 8px; border:1px solid #f0cfa8; border-radius:8px; background:#fff8ef; color:#d88926; display:inline-flex; align-items:center; gap:4px; font-size:18px; font-weight:500; }
+    .copy h3 img { width:20px; height:20px; }
+    .copy p { margin:0; color:#5f5551; font-size:21px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .enter,.join { height:58px; border-radius:14px; color:#fff; background:linear-gradient(135deg,#ff6661,#ef3034); box-shadow:0 12px 22px rgba(239,79,82,.16); font-size:25px; font-weight:900; }
+    .metrics { margin-top:22px; display:grid; grid-template-columns:repeat(4,1fr); }
+    .metrics div { min-height:58px; border-right:1px solid #eaded8; text-align:center; }
+    .metrics div:last-child { border-right:0; }
+    .metrics span { display:block; color:#6b625e; font-size:18px; }
+    .metrics b { display:block; margin-top:8px; font-size:27px; }
+    .metrics b.red { color:var(--red); }
+    .metrics small { font-size:17px; font-weight:500; }
+    .team-foot { margin-top:14px; display:flex; align-items:center; justify-content:space-between; gap:12px; color:#8a827e; font-size:18px; }
+    .team-foot span { display:flex; align-items:center; gap:6px; }
+    .team-foot img { width:24px; height:24px; }
+    .team-foot div { display:flex; gap:12px; }
+    .team-foot button { width:84px; height:44px; border:1px solid #cbc5c2; border-radius:10px; background:#fff; color:#5c5552; font-size:20px; }
+    .recommend-head { margin-top:30px; }
+    .recommend-card { display:grid; grid-template-columns:120px minmax(0,1fr) 176px; gap:20px; align-items:center; }
+    .recommend-card .avatar { width:104px; height:104px; }
+    .recommend-card .copy h3 { font-size:27px; margin-bottom:6px; }
+    .recommend-card .copy p { font-size:19px; margin-bottom:12px; }
+    .rec-metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    .rec-metrics span { border-right:1px solid #eaded8; color:#6b625e; font-size:17px; }
+    .rec-metrics span:last-child { border-right:0; }
+    .rec-metrics b { display:block; margin-top:5px; color:#21110e; font-size:22px; }
+    .rec-metrics span:first-child b { color:var(--red); }
+    .recommend-card .join { width:170px; height:58px; }
+    .recommend-card small { grid-column:3; color:#8a827e; font-size:17px; text-align:center; margin-top:-16px; }
+    .rule {
+      margin-top:14px;
+      min-height:78px;
+      border:1px solid #f0d7bd;
+      border-radius:16px;
+      background:#fff5e9;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding:16px 28px;
+      color:#9a6042;
+      font-size:20px;
+    }
+    .rule img { width:38px; height:38px; flex:none; }
+    .rule button { margin-left:auto; color:#b46425; font-weight:800; white-space:nowrap; }
+    .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none; transition:.25s ease; background:rgba(48,21,17,.9); color:#fff; padding:12px 22px; border-radius:999px; font-size:17px; z-index:20; white-space:nowrap; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    @media (max-width:720px) {
+      .phone { width:100vw; max-width:100vw; padding:28px 16px 22px; overflow:hidden; }
+      .topbar { grid-template-columns:42px minmax(0,1fr) 82px; }
+      .title { font-size:28px; }
+      .manage { min-width:0; width:64px; height:42px; font-size:0; gap:0; justify-self:end; }
+      .manage img { width:22px; height:22px; }
+      .summary,.search,.team-card,.recommend-card,.rule { width:100%; max-width:100%; min-width:0; }
+      .summary { grid-template-columns:minmax(0,1fr); gap:18px; padding:22px 18px; }
+      .summary-item { border-right:0; border-bottom:1px solid #ead4c5; padding:0 0 16px; }
+      .summary-item:last-child { border-bottom:0; }
+      .summary-copy { margin-top:12px; font-size:16px; }
+      .summary-title { font-size:18px; }
+      .summary-number { font-size:40px; margin-top:10px; }
+      .claim-link { text-align:left; font-size:16px; }
+      .search { height:54px; }
+      .search input { font-size:18px; }
+      .section-head h2 { font-size:25px; }
+      .sort,.all-leaders { font-size:16px; }
+      .copy,.section-head,.sort,.all-leaders { min-width:0; }
+      .team-main { grid-template-columns:82px minmax(0,1fr); gap:12px; align-items:start; }
+      .avatar,.recommend-card .avatar { width:74px; height:74px; }
+      .copy h3,.recommend-card .copy h3 { font-size:22px; }
+      .copy p,.recommend-card .copy p { font-size:15px; }
+      .enter { grid-column:1 / -1; width:126px; height:46px; justify-self:center; font-size:18px; margin-top:2px; }
+      .metrics { grid-template-columns:repeat(2,1fr); row-gap:10px; }
+      .metrics div { border-right:0; }
+      .metrics span { font-size:14px; }
+      .metrics b { font-size:22px; }
+      .team-foot { align-items:flex-start; flex-direction:column; font-size:14px; }
+      .pin-label { font-size:14px; height:30px; }
+      .recommend-card { grid-template-columns:74px 1fr; gap:12px; }
+      .recommend-card .join { grid-column:1 / -1; width:120px; height:44px; justify-self:center; font-size:17px; }
+      .recommend-card small { grid-column:1 / -1; text-align:center; font-size:13px; }
+      .rec-metrics { grid-template-columns:1fr 1fr; }
+      .rec-metrics span { font-size:13px; }
+      .rec-metrics b { font-size:18px; }
+      .rule { font-size:15px; padding:14px 16px; grid-template-columns:32px minmax(0,1fr); }
+      .rule button { grid-column:2; justify-self:start; margin-top:4px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <header class="topbar">
+      <button class="back" data-action="back"><img src="my-teams-assets/icons/back.svg" alt="返回"></button>
+      <h1 class="title">我的小队</h1>
+      <button class="manage" data-action="manage-mode"><img src="my-teams-assets/icons/settings.svg" alt="">管理</button>
+    </header>
+
+    <section class="summary">
+      <div class="summary-item">
+        <div class="summary-title"><img src="my-teams-assets/icons/team.svg" alt="">已加入 <b>3</b> 个小队</div>
+        <p class="summary-copy">你可以同时加入多个小队，<br>贡献和排名按小队分别计算。</p>
+      </div>
+      <div class="summary-item">
+        <div class="summary-title"><img src="my-teams-assets/icons/star.svg" alt="">本月总贡献</div>
+        <div class="summary-number">286 <small>分</small></div>
+      </div>
+      <div class="summary-item">
+        <div class="summary-title"><img src="my-teams-assets/icons/gift.svg" alt="">待领取纪念品</div>
+        <div class="summary-number" style="color:#23110d">1 <small>份</small></div>
+        <div class="claim-link">查看领取 →</div>
+      </div>
+    </section>
+
+    <label class="search"><img src="my-teams-assets/icons/search.svg" alt=""><input placeholder="搜索小队或带头人"></label>
+
+    <section>
+      <div class="section-head"><h2>已加入的小队</h2><button class="sort" data-action="sort">按最近活跃 <img src="my-teams-assets/icons/down.svg" alt=""></button></div>
+      <div class="cards">
+      <article class="team-card pinned">
+        <span class="pin-label"><img src="my-teams-assets/icons/pin.svg" alt="">已置顶</span>
+        <div class="team-main">
+          <img class="avatar" src="my-teams-assets/images/avatar-xiaofeng.png" alt="">
+          <div class="copy">
+            <h3>小凤小队 <span><img src="my-teams-assets/icons/crown.svg" alt="">队长</span></h3>
+            <p>一起推荐好物，认真反馈拿认可</p>
+          </div>
+          <button class="enter" data-action="enter">进入小队</button>
+        </div>
+        <div class="metrics">
+          <div><span>本月总奖金</span><b class="red">¥5,000</b></div>
+          <div><span>我的贡献</span><b>128<small> 分</small></b></div>
+          <div><span>我的排名</span><b>12<small> 名</small></b></div>
+          <div><span>活动产品</span><b>6/10</b></div>
+        </div>
+        <div class="team-foot"><span><img src="my-teams-assets/icons/clock.svg" alt="">最近活跃：今天 10:30</span><div><button data-action="pin">置顶</button><button data-action="exit" data-go="team-modal-exit-confirm.html">退出</button></div></div>
+      </article>
+      <article class="team-card ">
+        
+        <div class="team-main">
+          <img class="avatar" src="my-teams-assets/images/avatar-najie.png" alt="">
+          <div class="copy">
+            <h3>娜姐小队 <span><img src="my-teams-assets/icons/crown.svg" alt="">队长</span></h3>
+            <p>分享真实体验，选出值得买的好物</p>
+          </div>
+          <button class="enter" data-action="enter">进入小队</button>
+        </div>
+        <div class="metrics">
+          <div><span>本月总奖金</span><b class="red">¥3,000</b></div>
+          <div><span>我的贡献</span><b>86<small> 分</small></b></div>
+          <div><span>我的排名</span><b>18<small> 名</small></b></div>
+          <div><span>活动产品</span><b>6/10</b></div>
+        </div>
+        <div class="team-foot"><span><img src="my-teams-assets/icons/clock.svg" alt="">最近活跃：昨天 21:15</span><div><button data-action="pin">置顶</button><button data-action="exit" data-go="team-modal-exit-confirm.html">退出</button></div></div>
+      </article>
+      <article class="team-card ">
+        
+        <div class="team-main">
+          <img class="avatar" src="my-teams-assets/images/avatar-hongjie.png" alt="">
+          <div class="copy">
+            <h3>红姐小队 <span><img src="my-teams-assets/icons/crown.svg" alt="">队长</span></h3>
+            <p>用心推荐，用真实反馈帮助大家</p>
+          </div>
+          <button class="enter" data-action="enter">进入小队</button>
+        </div>
+        <div class="metrics">
+          <div><span>本月总奖金</span><b class="red">¥2,500</b></div>
+          <div><span>我的贡献</span><b>72<small> 分</small></b></div>
+          <div><span>我的排名</span><b>25<small> 名</small></b></div>
+          <div><span>活动产品</span><b>5/10</b></div>
+        </div>
+        <div class="team-foot"><span><img src="my-teams-assets/icons/clock.svg" alt="">最近活跃：2天前 18:40</span><div><button data-action="pin">置顶</button><button data-action="exit" data-go="team-modal-exit-confirm.html">退出</button></div></div>
+      </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head recommend-head"><h2>推荐加入的小队</h2><button class="all-leaders" data-action="leaders">查看全部带头人 〉</button></div>
+      <div class="cards">
+      <article class="recommend-card">
+        <img class="avatar" src="my-teams-assets/images/avatar-jinge.png" alt="">
+        <div class="copy">
+          <h3>金哥小队 <span><img src="my-teams-assets/icons/crown.svg" alt="">队长</span></h3>
+          <p>擅长美妆个护，认真分享不踩雷</p>
+          <div class="rec-metrics"><span>本月总奖金 <b>¥4,500</b></span><span>队员人数 <b>96人</b></span><span>活动产品 <b>6/10</b></span></div>
+        </div>
+        <button class="join" data-action="join">加入小队</button>
+        <small>加入后可一起参与活动</small>
+      </article>
+      <article class="recommend-card">
+        <img class="avatar" src="my-teams-assets/images/avatar-pangayi.png" alt="">
+        <div class="copy">
+          <h3>胖阿姨小队 <span><img src="my-teams-assets/icons/crown.svg" alt="">队长</span></h3>
+          <p>注重生活好物，实用主义分享家</p>
+          <div class="rec-metrics"><span>本月总奖金 <b>¥3,800</b></span><span>队员人数 <b>110人</b></span><span>活动产品 <b>6/10</b></span></div>
+        </div>
+        <button class="join" data-action="join">加入小队</button>
+        <small>加入后可一起参与活动</small>
+      </article>
+      </div>
+    </section>
+
+    <section class="rule"><img src="my-teams-assets/icons/shield.svg" alt=""><span>温馨提示：退出小队不会影响已获得的证书，未结算的贡献将按规则处理。</span><button data-action="rules">查看规则说明 〉</button></section>
+  </main>
+  <div class="toast" id="toast">已更新</div>
+  <script>
+    const toast = document.getElementById('toast');
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 1400);
+    }
+    document.addEventListener('click', event => {
+      if (event.target.closest('[data-action="back"]')) { location.href = 'team.html'; return; }
+      if (event.target.closest('[data-action="enter"]')) { location.href = 'team.html'; return; }
+      if (event.target.closest('[data-action="rules"]')) { location.href = 'rules.html'; return; }
+      if (event.target.closest('[data-action="leaders"]')) { location.href = 'index.html'; return; }
+      if (event.target.closest('[data-action="join"]')) {
+        const btn = event.target.closest('[data-action="join"]');
+        btn.textContent = '已加入';
+        btn.style.opacity = '.72';
+        showToast('已加入小队');
+        return;
+      }
+      if (event.target.closest('[data-action="pin"]')) { showToast('已调整置顶'); return; }
+      if (event.target.closest('[data-action="exit"]')) { showToast('已打开退出确认'); return; }
+      if (event.target.closest('[data-action="sort"]')) { showToast('已按最近活跃排序'); return; }
+      if (event.target.closest('[data-action="manage-mode"]')) { showToast('管理模式已开启'); return; }
+    });
+  document.querySelectorAll('[data-go]').forEach(btn=>btn.addEventListener('click',()=>location.href=btn.dataset.go));
+  </script>
+</body>
+</html>

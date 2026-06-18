@@ -1,0 +1,8 @@
+outputs/*backup*/
+outputs/**/*.zip
+outputs/**/qa-screenshots/
+work/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

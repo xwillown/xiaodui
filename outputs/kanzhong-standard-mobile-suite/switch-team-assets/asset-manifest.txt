@@ -1,0 +1,17 @@
+reference-08-switch-team.png
+images/avatar-hongjie.png
+images/avatar-jinge.png
+images/avatar-najie.png
+images/avatar-pangayi.png
+images/avatar-xiaofeng.png
+images/avatar-zhouayi.png
+icons/bag.svg
+icons/check.svg
+icons/close.svg
+icons/coin.svg
+icons/crown.svg
+icons/group.svg
+icons/heart.svg
+icons/info.svg
+icons/person.svg
+icons/search.svg

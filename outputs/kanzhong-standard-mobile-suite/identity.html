@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>完善认证资料</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;color:#2b1510;background:#fff6ef} button{font:inherit;border:0;background:transparent;cursor:pointer}
+    .phone{width:min(100%,851px);margin:0 auto;min-height:100vh;position:relative;overflow:hidden;padding:36px 30px 42px;background:linear-gradient(135deg,#fffaf7 0%,#fff 48%,#fff3ea 100%)}
+    .flowers{position:absolute;right:0;top:92px;width:300px;height:250px;object-fit:cover;opacity:.86;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.35) 17%,#000 42%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.35) 17%,#000 42%)}.topbar{position:relative;z-index:2;display:grid;grid-template-columns:64px 1fr 80px;align-items:center}.back{width:50px;height:50px}.back img{width:40px;height:40px}.topbar h1{margin:0;text-align:center;font-size:31px;font-weight:950}.later{color:#8d8784;font-size:24px}
+    .hero{position:relative;z-index:2;margin-top:70px}.hero h2{margin:0;font-size:45px;line-height:1.18;font-weight:950}.hero h2 span{color:#ef4f52}.hero p{margin:24px 0 34px;color:#4f4541;font-size:24px;line-height:1.55}
+    .card{position:relative;z-index:2;border-radius:18px;background:rgba(255,255,255,.96);box-shadow:0 14px 42px rgba(116,55,25,.09);padding:30px 22px;border:1px solid #f1dfd3}.identity-title{font-size:25px;font-weight:850;margin-bottom:24px}.identity-title span{font-size:18px;font-weight:400;color:#5f5652;margin-left:12px}
+    .identity-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.identity{height:240px;border:1px solid #eadbd2;border-radius:16px;background:#fff;display:grid;place-items:center;text-align:center;position:relative;padding:20px}.identity.active{border:2px solid #ef4f52}.identity img.main{width:88px;height:88px}.identity h3{margin:18px 0 8px;font-size:24px}.identity p{margin:0;color:#6e6561;font-size:18px}.identity .check{position:absolute;right:18px;top:16px;width:40px;height:40px}
+    .form-block{margin-top:28px;border:1px solid #f0ded2;border-radius:16px;padding:22px;background:#fff}.form-block h3{margin:0 0 16px;font-size:24px}.form-block h3 span{color:#ef4f52}.select-row{height:70px;border:1px solid #eadfd8;border-radius:14px;display:grid;grid-template-columns:54px 1fr 34px;align-items:center;padding:0 14px;color:#3a302c;font-size:22px;width:100%;text-align:left}.select-row img{width:38px;height:38px}.select-row:after{content:"";width:13px;height:13px;border-right:2px solid #6d625e;border-bottom:2px solid #6d625e;transform:rotate(-45deg)}.hint{margin:14px 0 0;color:#8c8581;font-size:17px}
+    .upload{margin-top:28px;border:1px solid #f0ded2;border-radius:16px;padding:24px 20px;background:#fff}.upload h3{margin:0 0 12px;font-size:24px}.upload p{margin:0 0 18px;color:#8c8581;font-size:18px}.drop{width:100%;height:182px;border:1.5px dashed #ffb0ad;border-radius:12px;display:grid;place-items:center;text-align:center;color:#6b625e;font-size:20px}.drop img{width:72px;height:72px}.privacy{display:flex;gap:12px;align-items:center;margin-top:18px;color:#8c8581;font-size:18px}.privacy img{width:24px;height:24px}
+    .benefits{height:116px;margin-top:18px;border:1px solid #f0ded2;border-radius:14px;background:#fffaf5;display:grid;grid-template-columns:repeat(3,1fr);align-items:center}.benefit{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:0 22px;border-right:1px solid #eadbd2}.benefit:last-child{border-right:0}.benefit img{width:58px;height:58px}.benefit b{display:block;font-size:21px}.benefit span{color:#6b625e;font-size:17px}
+    .finish{position:relative;z-index:2;width:100%;height:92px;margin-top:28px;border-radius:16px;background:linear-gradient(135deg,#ff5d58,#ef2427);color:#fff;font-size:31px;font-weight:950;box-shadow:0 15px 30px rgba(239,79,82,.16)}.safe{position:relative;z-index:2;margin-top:24px;display:flex;justify-content:center;align-items:center;gap:10px;color:#9a928e;font-size:19px}.safe img{width:24px;height:24px}.toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(12px);opacity:0;pointer-events:none;background:rgba(45,25,18,.88);color:#fff;border-radius:999px;padding:10px 16px;transition:.2s;z-index:20}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    @media(max-width:640px){.phone{padding:28px 16px}.topbar{grid-template-columns:46px 1fr 60px}.topbar h1{font-size:24px}.later{font-size:18px}.hero{margin-top:48px}.hero h2{font-size:34px}.hero p{font-size:18px}.identity-grid{gap:8px}.identity{height:170px;padding:10px}.identity img.main{width:60px;height:60px}.identity h3{font-size:17px}.identity p{font-size:13px}.benefits{height:auto;grid-template-columns:1fr}.benefit{border-right:0;border-bottom:1px solid #eadbd2;padding:14px}.benefit:last-child{border-bottom:0}.finish{font-size:24px;height:72px}}
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <img class="flowers" src="identity-assets/images/hero-flowers.png" alt="">
+    <header class="topbar"><button class="back" data-action="back"><img src="identity-assets/icons/back.svg" alt=""></button><h1>完善认证资料</h1><button class="later" data-action="later">稍后</button></header>
+    <section class="hero"><h2>帮助小队确认<span>真实身份</span></h2><p>这些信息只用于小队活动、证书和纪念品领取，<br>不会展示给其他队员。</p></section>
+    <section class="card">
+      <div class="identity-title">你的身份是？ <span>（单选）</span></div>
+      <div class="identity-grid">
+        <button class="identity active" data-role><img class="check" src="identity-assets/icons/check.svg" alt=""><img class="main" src="identity-assets/icons/heart-card.svg" alt=""><h3>直播间老朋友</h3><p>经常在直播间购买</p></button>
+        <button class="identity" data-role><img class="main" src="identity-assets/icons/gift-card.svg" alt=""><h3>好物爱分享</h3><p>喜欢推荐和分享好物</p></button>
+        <button class="identity" data-role><img class="main" src="identity-assets/icons/leader-card.svg" alt=""><h3>小队带头人</h3><p>创建或管理小队</p></button>
+      </div>
+      <div class="form-block"><h3>常用收货地区 <span>*</span></h3><button class="select-row" data-action="area"><img src="identity-assets/icons/location.svg" alt=""><span>请选择省市区</span></button><p class="hint">用于小队纪念品寄送，请确保填写准确</p></div>
+      <div class="form-block"><h3>购买用户认证 <span>*</span></h3><button class="select-row" data-action="buyer"><img src="identity-assets/icons/shield.svg" alt=""><span>请选择主要购买人身份</span></button><p class="hint">用于确认真实购买用户，保障小队活动公平</p></div>
+      <div class="upload"><h3>上传直播间购买截图 <span style="font-weight:400;color:#756d69">（选填）</span></h3><p>上传后更容易通过认证，提升证书通过率</p><button class="drop" data-action="upload"><div><img src="identity-assets/icons/upload.svg" alt=""><br>点击上传截图<br><small>支持 JPG / PNG，最多 6 张</small></div></button><div class="privacy"><img src="identity-assets/icons/lock.svg" alt="">可遮挡姓名、手机号、地址等隐私信息</div></div>
+      <div class="benefits"><div class="benefit"><img src="identity-assets/icons/benefit-shield.svg" alt=""><div><b>已认证用户</b><span>身份更可信</span></div></div><div class="benefit"><img src="identity-assets/icons/benefit-medal.svg" alt=""><div><b>证书通过率提升</b><span>更快获得证书</span></div></div><div class="benefit"><img src="identity-assets/icons/benefit-gift.svg" alt=""><div><b>纪念品领取</b><span>更顺利</span></div></div></div>
+    </section>
+    <button class="finish" data-action="finish">✓ 完成设置，进入首页</button>
+    <div class="safe"><img src="identity-assets/icons/shield.svg" alt="">我们将严格保护你的个人信息安全</div>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script>
+    const toast=document.getElementById('toast');function showToast(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.__t);window.__t=setTimeout(()=>toast.classList.remove('show'),1500)}
+    document.addEventListener('click',e=>{const role=e.target.closest('[data-role]');if(role){document.querySelectorAll('[data-role]').forEach(x=>{x.classList.remove('active');const c=x.querySelector('.check');if(c)c.remove()});role.classList.add('active');role.insertAdjacentHTML('afterbegin','<img class="check" src="identity-assets/icons/check.svg" alt="">');showToast('已选择身份');}
+    const a=e.target.closest('[data-action]');if(!a)return;const map={back:'返回上一页',later:'稍后完善',area:'选择收货地区',buyer:'选择购买人身份',upload:'选择截图上传',finish:'完成设置，进入首页'};showToast(map[a.dataset.action]||'已点击');});
+  </script>
+</body>
+</html>

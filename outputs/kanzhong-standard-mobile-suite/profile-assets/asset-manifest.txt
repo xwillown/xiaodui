@@ -1,0 +1,13 @@
+reference-06-profile-setup.png
+images/avatar-large.png
+images/gift-bg.png
+icons/back.svg
+icons/beauty.svg
+icons/camera.svg
+icons/check.svg
+icons/close.svg
+icons/dress.svg
+icons/heart-badge.svg
+icons/home.svg
+icons/leaf.svg
+icons/refresh.svg

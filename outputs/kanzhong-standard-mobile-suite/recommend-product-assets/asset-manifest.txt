@@ -1,0 +1,13 @@
+reference-10-recommend-product.png
+images/flower-bg.png
+images/leader-avatar.png
+images/top-avatar.png
+icons/back.svg
+icons/camera.svg
+icons/check.svg
+icons/crown.svg
+icons/down.svg
+icons/image.svg
+icons/light.svg
+icons/send.svg
+icons/shield.svg

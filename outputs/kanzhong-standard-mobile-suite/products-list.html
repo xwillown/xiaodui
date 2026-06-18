@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>活动产品 - 看中小队</title>
+  <style>
+    :root {
+      --red:#ff4e4a;
+      --red2:#f62f30;
+      --brown:#32130f;
+      --muted:#8e827e;
+      --line:#efdcd2;
+      --bg:#fffaf6;
+      --card:#fff;
+    }
+    * { box-sizing:border-box; }
+    body {
+      margin:0;
+      min-height:100vh;
+      font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+      color:var(--brown);
+      background:linear-gradient(180deg,#fff9f4 0%,#fffdfb 46%,#fff8f4 100%);
+    }
+    button { font:inherit; color:inherit; border:0; background:none; cursor:pointer; }
+    .phone {
+      width:100%;
+      max-width:852px;
+      margin:0 auto;
+      padding:32px clamp(18px,4vw,34px) calc(34px + env(safe-area-inset-bottom));
+      overflow:hidden;
+    }
+    .topbar {
+      min-height:72px;
+      display:grid;
+      grid-template-columns:80px 1fr auto;
+      align-items:center;
+      gap:12px;
+    }
+    .back {
+      width:48px;
+      height:48px;
+      display:grid;
+      place-items:center;
+    }
+    .back img { width:38px; height:38px; }
+    .title {
+      margin:0;
+      text-align:center;
+      font-size:36px;
+      font-weight:900;
+      letter-spacing:0;
+    }
+    .team-pill {
+      min-width:190px;
+      height:62px;
+      padding:4px 4px 4px 22px;
+      border:1px solid #f1c9b6;
+      border-radius:999px;
+      background:#fff5ed;
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:8px;
+      color:#cf442d;
+      font-size:24px;
+      font-weight:800;
+      white-space:nowrap;
+    }
+    .team-pill img.icon { width:22px; height:22px; flex:none; }
+    .team-pill img.avatar { width:54px; height:54px; border-radius:50%; object-fit:cover; border:2px solid #ffd6c3; flex:none; }
+    .summary {
+      margin-top:26px;
+      min-height:198px;
+      border:1px solid #efcdbd;
+      border-radius:20px;
+      background:linear-gradient(95deg,#fff6ee 0%,#fffefd 58%,#fff5ed 100%);
+      display:grid;
+      grid-template-columns:160px 190px repeat(3,1fr);
+      align-items:center;
+      padding:24px 22px;
+      box-shadow:0 16px 34px rgba(99,52,33,.05);
+    }
+    .summary-bag { width:134px; height:134px; object-fit:contain; justify-self:center; }
+    .summary-main h2 { margin:0 0 12px; font-size:26px; font-weight:800; }
+    .summary-main strong { display:block; font-size:30px; font-weight:900; color:#1e0c09; line-height:1; }
+    .summary-main strong b { font-size:62px; color:var(--red); font-weight:900; }
+    .stat {
+      min-height:118px;
+      border-left:1px solid #ead6cb;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      text-align:center;
+    }
+    .stat img { width:42px; height:42px; object-fit:contain; }
+    .stat span { font-size:23px; }
+    .stat b { font-size:32px; line-height:1; }
+    .tabs {
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:18px;
+      margin:32px 0 28px;
+    }
+    .tab {
+      height:58px;
+      border-radius:999px;
+      background:#f4f2f1;
+      color:#2d1a16;
+      font-size:25px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+      white-space:nowrap;
+    }
+    .tab.active {
+      color:#fff;
+      font-weight:800;
+      background:linear-gradient(135deg,#ff5d5b,#f63031);
+      box-shadow:0 12px 20px rgba(255,75,72,.2);
+    }
+    .list {
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+    .product-card {
+      min-height:270px;
+      border-radius:20px;
+      background:rgba(255,255,255,.96);
+      box-shadow:0 12px 28px rgba(73,46,31,.06);
+      display:grid;
+      grid-template-columns:224px minmax(0,1fr) 162px;
+      gap:28px;
+      padding:18px;
+      align-items:center;
+      border:1px solid #f6ebe5;
+    }
+    .product-img {
+      width:224px;
+      height:224px;
+      border-radius:12px;
+      object-fit:cover;
+      display:block;
+    }
+    .product-main {
+      min-width:0;
+      align-self:center;
+    }
+    .product-main h2 {
+      margin:0 0 28px;
+      font-size:27px;
+      line-height:1.25;
+      font-weight:900;
+      color:#16100e;
+    }
+    .product-main p {
+      margin:0 0 10px;
+      font-size:20px;
+      color:#5e514c;
+    }
+    .product-main strong {
+      display:block;
+      margin-bottom:28px;
+      font-size:30px;
+      color:var(--red);
+      font-weight:500;
+    }
+    .meta {
+      display:flex;
+      align-items:center;
+      gap:26px;
+      color:#5b5552;
+      font-size:20px;
+      white-space:nowrap;
+    }
+    .meta span {
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    .meta img { width:24px; height:24px; object-fit:contain; }
+    .product-side {
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      align-items:stretch;
+      justify-content:center;
+      gap:18px;
+    }
+    .status {
+      align-self:flex-end;
+      min-height:44px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding:6px 16px;
+      border-radius:13px;
+      font-size:22px;
+      font-weight:800;
+      line-height:1.2;
+      white-space:nowrap;
+      text-align:center;
+    }
+    .status.green { color:#10902f; background:#eaffed; border:1px solid #bce7c2; }
+    .status.orange { color:#e68118; background:#fff5e7; border:1px solid #ffd6a8; }
+    .status.red { color:#ff3f3d; background:#fff0ef; border:1px solid #ffd3d2; white-space:normal; }
+    .join,.rank {
+      width:160px;
+      height:64px;
+      border-radius:14px;
+      font-size:26px;
+      font-weight:900;
+    }
+    .join {
+      color:#fff;
+      background:linear-gradient(135deg,#ff6260,#f42e2f);
+      box-shadow:0 12px 22px rgba(255,64,62,.18);
+    }
+    .join.joined {
+      background:linear-gradient(135deg,#f8b6b1,#ef7b77);
+    }
+    .rank {
+      background:#fff;
+      border:2px solid #e1ddda;
+      color:#1f1714;
+    }
+    .note {
+      min-height:62px;
+      margin-top:22px;
+      border-radius:13px;
+      border:1px solid #f1d2bd;
+      background:#fff9f1;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:14px 24px;
+      color:#856a5c;
+      font-size:22px;
+      line-height:1.35;
+    }
+    .note img { width:32px; height:32px; flex:none; }
+    .toast {
+      position:fixed;
+      left:50%;
+      bottom:calc(28px + env(safe-area-inset-bottom));
+      transform:translateX(-50%) translateY(20px);
+      opacity:0;
+      pointer-events:none;
+      transition:.25s ease;
+      background:rgba(48,21,17,.9);
+      color:#fff;
+      padding:12px 22px;
+      border-radius:999px;
+      font-size:17px;
+      z-index:20;
+      white-space:nowrap;
+    }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    @media (max-width:820px) {
+      .phone { padding-left:22px; padding-right:22px; }
+      .topbar { grid-template-columns:42px 1fr 72px; gap:4px; }
+      .title { font-size:28px; }
+      .team-pill { min-width:0; width:72px; height:42px; padding:0; justify-content:center; font-size:14px; gap:2px; overflow:hidden; white-space:nowrap; }
+      .team-pill img.icon { width:14px; height:14px; }
+      .team-pill img.avatar { display:none; }
+      .summary {
+        grid-template-columns:74px minmax(0,1fr);
+        grid-template-areas:
+          "bag main"
+          "s1 s2"
+          "s3 s3";
+        row-gap:12px;
+        min-height:150px;
+        padding:16px 10px;
+        margin-right:16px;
+      }
+      .summary-bag { width:78px; height:78px; }
+      .summary-main h2 { font-size:18px; }
+      .summary-main strong { font-size:20px; }
+      .summary-main strong b { font-size:42px; }
+      .summary-bag { grid-area:bag; }
+      .summary-main { grid-area:main; }
+      .summary .stat:nth-of-type(1) { grid-area:s1; }
+      .summary .stat:nth-of-type(2) { grid-area:s2; }
+      .summary .stat:nth-of-type(3) { grid-area:s3; }
+      .stat { min-height:64px; border-left:0; border-top:1px solid #ead6cb; }
+      .stat img { width:28px; height:28px; }
+      .stat span { font-size:16px; }
+      .stat b { font-size:24px; }
+      .tabs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:26px 16px 22px 0; }
+      .tab { height:50px; font-size:18px; }
+      .product-card {
+        min-height:196px;
+        grid-template-columns:112px minmax(0,1fr);
+        gap:10px;
+        padding:14px;
+        margin-right:16px;
+      }
+      .product-img { width:112px; height:112px; }
+      .product-main h2 { font-size:19px; margin-bottom:18px; }
+      .product-main p { font-size:15px; }
+      .product-main strong { font-size:22px; margin-bottom:18px; }
+      .meta { font-size:14px; gap:12px; flex-wrap:wrap; }
+      .meta img { width:18px; height:18px; }
+      .status { min-height:32px; padding:4px 10px; font-size:15px; border-radius:10px; }
+      .product-side {
+        grid-column:1 / -1;
+        height:auto;
+        display:grid;
+        grid-template-columns:1fr;
+        gap:10px;
+        align-items:center;
+      }
+      .status { justify-self:start; align-self:center; }
+      .join,.rank { width:100%; height:42px; font-size:16px; border-radius:12px; }
+      .rank { grid-column:1 / -1; width:100%; }
+      .note { font-size:16px; padding:12px 16px; }
+    }
+    @media (max-width:480px) {
+      .phone { padding-left:16px; padding-right:16px; }
+      .topbar { grid-template-columns:42px 1fr 70px; gap:4px; }
+      .back { width:42px; height:42px; }
+      .title { font-size:26px; }
+      .team-pill { min-width:0; width:70px; height:42px; padding:0; justify-content:center; font-size:14px; gap:2px; overflow:hidden; white-space:nowrap; }
+      .team-pill img.icon { width:14px; height:14px; }
+      .team-pill img.avatar { display:none; }
+      .summary {
+        grid-template-columns:74px minmax(0,1fr);
+        grid-template-areas:
+          "bag main"
+          "s1 s2"
+          "s3 s3";
+        row-gap:12px;
+      }
+      .summary-bag { width:66px; height:66px; }
+      .summary-main h2 { font-size:15px; }
+      .summary-main strong b { font-size:34px; }
+      .summary .stat:nth-of-type(1) { grid-area:s1; }
+      .summary .stat:nth-of-type(2) { grid-area:s2; }
+      .summary .stat:nth-of-type(3) { grid-area:s3; }
+      .summary-bag { grid-area:bag; }
+      .summary-main { grid-area:main; }
+      .stat { border-left:0; border-top:1px solid #ead6cb; min-height:64px; }
+      .stat span { font-size:13px; }
+      .stat b { font-size:20px; }
+      .tabs { grid-template-columns:repeat(2,1fr); gap:10px; }
+      .tab { font-size:15px; }
+      .product-card { grid-template-columns:112px minmax(0,1fr); gap:10px; }
+      .product-img { width:112px; height:112px; }
+      .product-main h2 { font-size:16px; }
+      .product-side {
+        grid-column:1 / -1;
+        height:auto;
+        display:grid;
+        grid-template-columns:1fr;
+        gap:10px;
+        align-items:center;
+      }
+      .status { justify-self:start; align-self:center; }
+      .join,.rank { width:100%; height:42px; font-size:16px; }
+      .rank { grid-column:1 / -1; width:100%; }
+      .meta { gap:8px; font-size:12px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <header class="topbar">
+      <button class="back" data-action="back"><img src="products-list-assets/icons/back.svg" alt="返回"></button>
+      <h1 class="title">活动产品</h1>
+      <button class="team-pill" data-action="switch">小凤小队 <img class="icon" src="products-list-assets/icons/down.svg" alt=""><img class="avatar" src="products-list-assets/images/team-avatar.png" alt=""></button>
+    </header>
+
+    <section class="summary">
+      <img class="summary-bag" src="products-list-assets/images/summary-bag.png" alt="">
+      <div class="summary-main">
+        <h2>本月活动产品</h2>
+        <strong><b>8</b>/10</strong>
+      </div>
+      <div class="stat"><img src="products-list-assets/icons/leaderboard.svg" alt=""><span>产品榜</span><b>8个</b></div>
+      <div class="stat"><img src="products-list-assets/icons/people-solid.svg" alt=""><span>总参与</span><b>557人</b></div>
+      <div class="stat"><img src="products-list-assets/icons/person.svg" alt=""><span>我的贡献</span><b>128分</b></div>
+    </section>
+
+    <nav class="tabs" aria-label="产品筛选">
+      <button class="tab active" data-filter="all">全部</button>
+      <button class="tab" data-filter="collecting">征集中</button>
+      <button class="tab" data-filter="price">价格投票中</button>
+      <button class="tab" data-filter="live">直播预告</button>
+    </nav>
+
+    <section class="list">
+      <article class="product-card" data-filter="collecting">
+        <img class="product-img" src="products-list-assets/images/product-shampoo.png" alt="氨基酸柔顺洗发水套装">
+        <div class="product-main">
+          <h2>氨基酸柔顺洗发水套装</h2>
+          <p>产品榜奖金池</p>
+          <strong>¥1,000</strong>
+          <div class="meta">
+            <span><img src="products-list-assets/icons/users.svg" alt="">236人参与</span>
+            <span><img src="products-list-assets/icons/heart.svg" alt="">128人想买</span>
+          </div>
+        </div>
+        <div class="product-side">
+          <span class="status green">征集中</span>
+          <button class="join" data-action="join">参与</button>
+          <button class="rank" data-action="rank">看榜</button>
+        </div>
+      </article>
+      <article class="product-card" data-filter="price">
+        <img class="product-img" src="products-list-assets/images/product-kettle.png" alt="养生壶 1.5L">
+        <div class="product-main">
+          <h2>养生壶 1.5L</h2>
+          <p>产品榜奖金池</p>
+          <strong>¥800</strong>
+          <div class="meta">
+            <span><img src="products-list-assets/icons/users.svg" alt="">189人参与</span>
+            <span><img src="products-list-assets/icons/heart.svg" alt="">96人想买</span>
+          </div>
+        </div>
+        <div class="product-side">
+          <span class="status orange">价格投票中</span>
+          <button class="join" data-action="join">参与</button>
+          <button class="rank" data-action="rank">看榜</button>
+        </div>
+      </article>
+      <article class="product-card" data-filter="live">
+        <img class="product-img" src="products-list-assets/images/product-cream.png" alt="保湿修护面霜">
+        <div class="product-main">
+          <h2>保湿修护面霜</h2>
+          <p>产品榜奖金池</p>
+          <strong>¥600</strong>
+          <div class="meta">
+            <span><img src="products-list-assets/icons/users.svg" alt="">132人参与</span>
+            <span><img src="products-list-assets/icons/heart.svg" alt="">82人想买</span>
+          </div>
+        </div>
+        <div class="product-side">
+          <span class="status red">直播预告<br>6月28日 20:00</span>
+          <button class="join" data-action="join">参与</button>
+          <button class="rank" data-action="rank">看榜</button>
+        </div>
+      </article>
+      <article class="product-card" data-filter="collecting">
+        <img class="product-img" src="products-list-assets/images/product-handcream.png" alt="护手霜礼盒（4支装）">
+        <div class="product-main">
+          <h2>护手霜礼盒（4支装）</h2>
+          <p>产品榜奖金池</p>
+          <strong>¥500</strong>
+          <div class="meta">
+            <span><img src="products-list-assets/icons/users.svg" alt="">98人参与</span>
+            <span><img src="products-list-assets/icons/heart.svg" alt="">64人想买</span>
+          </div>
+        </div>
+        <div class="product-side">
+          <span class="status green">征集中</span>
+          <button class="join" data-action="join">参与</button>
+          <button class="rank" data-action="rank">看榜</button>
+        </div>
+      </article>
+      <article class="product-card" data-filter="price">
+        <img class="product-img" src="products-list-assets/images/product-storage.png" alt="收纳袋套装（3件套）">
+        <div class="product-main">
+          <h2>收纳袋套装（3件套）</h2>
+          <p>产品榜奖金池</p>
+          <strong>¥400</strong>
+          <div class="meta">
+            <span><img src="products-list-assets/icons/users.svg" alt="">76人参与</span>
+            <span><img src="products-list-assets/icons/heart.svg" alt="">45人想买</span>
+          </div>
+        </div>
+        <div class="product-side">
+          <span class="status orange">价格投票中</span>
+          <button class="join" data-action="join">参与</button>
+          <button class="rank" data-action="rank">看榜</button>
+        </div>
+      </article>
+    </section>
+
+    <div class="note"><img src="products-list-assets/icons/bulb.svg" alt="">队长每月最多选择10个活动产品，最终以队长确认的产品为准。</div>
+  </main>
+  <div class="toast" id="toast">已更新</div>
+
+  <script>
+    const toast = document.getElementById('toast');
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 1400);
+    }
+
+    document.addEventListener('click', (event) => {
+      const back = event.target.closest('[data-action="back"]');
+      if (back) { location.href = 'team.html'; return; }
+      const switchTeam = event.target.closest('[data-action="switch"]');
+      if (switchTeam) { location.href = 'switch-team.html'; return; }
+      const rank = event.target.closest('[data-action="rank"]');
+      if (rank) { location.href = 'leaderboard.html'; return; }
+      const join = event.target.closest('[data-action="join"]');
+      if (join) {
+        join.classList.toggle('joined');
+        join.textContent = join.classList.contains('joined') ? '已参与' : '参与';
+        showToast(join.classList.contains('joined') ? '已参与该产品' : '已取消参与');
+        return;
+      }
+      const tab = event.target.closest('.tab');
+      if (tab) {
+        document.querySelectorAll('.tab').forEach(item => item.classList.remove('active'));
+        tab.classList.add('active');
+        const filter = tab.dataset.filter;
+        document.querySelectorAll('.product-card').forEach(card => {
+          card.style.display = filter === 'all' || card.dataset.filter === filter ? 'grid' : 'none';
+        });
+      }
+    });
+  </script>
+</body>
+</html>

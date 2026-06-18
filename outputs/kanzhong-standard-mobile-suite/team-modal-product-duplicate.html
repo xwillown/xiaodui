@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>产品重复提示弹窗</title>
+  <style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;color:#32160f;background:#fff7f1}button{font:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.page{width:100%;max-width:640px;min-height:100svh;margin:0 auto;padding:22px 18px 34px;background:radial-gradient(circle at 90% 10%,rgba(255,202,178,.42),transparent 150px),linear-gradient(180deg,#fff9f5 0%,#fffdfa 55%,#fff7f0 100%)}.sheet-page{max-width:863px;padding:42px 24px 36px}.brand-title{text-align:center;margin:0 0 20px}.brand-title .logo{display:inline-flex;align-items:center;gap:14px;font-size:38px;font-weight:950}.brand-title .logo img{width:78px;height:56px}.brand-title .sub{margin-top:10px;color:#9e5c47;font-size:20px;letter-spacing:4px}.modal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 24px}.modal-tile h2{margin:0 0 14px;font-size:24px}.num{display:inline-grid;place-items:center;width:34px;height:34px;margin-right:10px;border-radius:50%;background:#ff4d4b;color:#fff;font-weight:950}.phone{position:relative;height:772px;border-radius:16px;overflow:hidden;background:#fff7f1;box-shadow:0 12px 30px rgba(53,24,14,.12)}.phone.compact{height:780px}.mock{position:absolute;inset:0;background-size:cover;background-position:center top;filter:brightness(.42);transform:scale(1.02)}.mock.team{background-image:url("team-action-modals-assets/images/panel-team-bg.png")}.mock.form{background-image:url("team-action-modals-assets/images/panel-form-bg.png")}.overlay{position:absolute;inset:0;background:rgba(26,19,15,.48)}.modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86%,360px);border-radius:18px;background:linear-gradient(180deg,#fff 0%,#fffdfb 100%);box-shadow:0 22px 50px rgba(25,12,6,.25);padding:26px 24px 24px;text-align:center;overflow:hidden}.modal.large{width:min(88%,380px)}.modal::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 35%,rgba(255,141,134,.16),transparent 80px),radial-gradient(circle at 85% 28%,rgba(255,180,160,.14),transparent 90px);pointer-events:none}.close{position:absolute;right:18px;top:18px;width:28px;height:28px;background:transparent;padding:0;z-index:2}.close img{width:100%;height:100%;display:block}.hero-img{position:relative;z-index:1;margin:0 auto 18px;object-fit:contain}.avatar{width:112px;height:112px;border-radius:50%;border:4px solid #ffd4ca;box-shadow:0 0 0 8px #fff3ef}.badge-img{width:192px;height:162px}.alert-img{width:168px;height:140px}.shield-img{width:158px;height:140px}.modal h1{position:relative;z-index:1;margin:0 0 10px;font-size:28px;line-height:1.16;font-weight:950}.modal p{position:relative;z-index:1;margin:0 auto 20px;color:#5f5550;font-size:17px;line-height:1.7}.tips{position:relative;z-index:1;text-align:left;margin:18px 0 24px;padding:16px 18px;border-radius:12px;border:1px solid #f3dfd2;background:linear-gradient(180deg,#fff9f3,#fff6ed);color:#654538;font-size:15px;line-height:1.8}.tips .row{display:flex;align-items:flex-start;gap:9px}.tips .row+.row{margin-top:8px}.tips img{width:18px;height:18px;flex:0 0 auto;margin-top:4px}.success-perks{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:18px 0 24px;padding:14px 0;border:1px solid #f4dfd2;border-radius:12px;background:#fff8f0}.perk{border-right:1px solid #efd8ca;color:#5c4339;font-size:14px}.perk:last-child{border-right:0}.perk img{display:block;width:34px;height:34px;margin:0 auto 8px}.actions{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:14px}.actions.stack{grid-template-columns:1fr;gap:12px}.btn{height:52px;border-radius:999px;font-size:18px;font-weight:900}.btn.primary{color:#fff;background:linear-gradient(135deg,#ff5f5b,#f12f32);box-shadow:0 12px 24px rgba(242,51,52,.18)}.btn.secondary{color:#3b2118;background:#fff;border:1.4px solid #ff6d68}.btn.ghost{color:#4d2f25;background:#fff;border:1.3px solid #ff7470}.bullet{padding-left:20px;margin:6px 0}.caption{margin:34px auto 0;padding:16px 20px;border:1px dashed #efcfae;border-radius:12px;color:#b86a2a;background:#fffaf4;text-align:center;font-size:18px}.solo .page{display:grid;place-items:center;padding:0}.solo .phone{width:100%;max-width:430px;height:100svh;min-height:760px;border-radius:0}.solo .modal{top:54%}.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(18px);opacity:0;pointer-events:none;padding:12px 18px;border-radius:999px;background:rgba(45,25,18,.88);color:#fff;font-weight:800;transition:.25s}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}@media(max-width:720px){.sheet-page{padding:26px 14px}.modal-grid{grid-template-columns:1fr;gap:28px}.phone{height:740px}.brand-title .logo{font-size:30px}.brand-title .logo img{width:60px}.modal-tile h2{font-size:22px}}@media(max-width:390px){.modal{width:90%;padding:24px 18px}.modal h1{font-size:25px}.success-perks{font-size:13px}.btn{height:50px;font-size:17px}}
+</style>
+</head>
+<body class="solo">
+  <main class="page">
+    <section class="phone">
+      <div class="mock form"></div>
+      <div class="overlay"></div>
+      <div class="modal ">
+        <button class="close" data-go="team.html" aria-label="关闭"><img src="team-action-modals-assets/icons/close.svg" alt=""></button>
+        
+        <img class="hero-img alert-img" src="team-action-modals-assets/icons/duplicate-alert-large.svg" alt="重复提示">
+        <h1>该产品已被其他小队录入</h1>
+        <p>该产品已由娜姐小队录入，<br>不能重复录入。</p>
+        <div class="tips">
+          <div class="row"><img src="team-action-modals-assets/icons/bulb.svg" alt="">你可以：</div>
+          <ul class="bullet">
+            <li>推荐其他产品</li>
+            <li>参与已在产品库的活动</li>
+          </ul>
+        </div>
+        <div class="actions stack">
+          <button class="btn primary" data-go="recommend-product.html">我知道了</button>
+        </div>
+
+      </div>
+    </section>
+  </main>
+  <div class="toast" id="toast">已收到</div>
+  <script>
+    const toast = document.getElementById('toast');
+    function tip(text) {
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1400);
+    }
+    document.querySelectorAll('[data-go]').forEach(btn => btn.addEventListener('click', () => location.href = btn.dataset.go));
+    document.querySelectorAll('[data-tip]').forEach(btn => btn.addEventListener('click', () => tip(btn.dataset.tip)));
+  </script>
+</body>
+</html>

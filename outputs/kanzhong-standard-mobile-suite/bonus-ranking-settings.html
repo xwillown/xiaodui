@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>榜单奖金配置 - 看中小队</title>
+  <style>
+    *{box-sizing:border-box;min-width:0}html,body{margin:0;overflow-x:hidden;background:#fff8f3;color:#2b120e;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}.phone{width:100%;max-width:852px;margin:0 auto;min-height:100vh;padding:32px 32px 18px;background:linear-gradient(180deg,#fffaf6 0,#fff 70%,#fff8f1 100%)}
+    .top{height:56px;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:24px}.back{position:absolute;left:0;width:50px;height:50px;border:0;background:transparent;padding:4px}.back img{width:100%;height:100%}.title{font-size:34px;font-weight:950}.team-pill{position:absolute;right:0;height:52px;border:1px solid #f3b9aa;border-radius:28px;background:#fff8f4;color:#f04434;font-size:22px;font-weight:800;display:flex;align-items:center;gap:5px;padding:0 8px 0 20px}.team-pill .avatar{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #f2bd99}.team-pill .down{width:24px;height:24px}
+    .hero{height:263px;border:1px solid #f0d4c2;border-radius:18px;background:linear-gradient(90deg,#fff4e8,#fffaf5);position:relative;overflow:hidden;margin-bottom:24px}.hero-art{position:absolute;right:18px;top:19px;width:312px;height:208px;object-fit:contain}.hero-copy{position:relative;z-index:1;padding:36px 0 0 34px;width:470px}.hero-copy h2{margin:0 0 8px;font-size:24px;font-weight:650;display:flex;align-items:center;gap:8px}.hero-copy h2 img{width:22px}.hero-copy strong{display:block;color:#ff3c36;font-size:70px;line-height:1.05;letter-spacing:1px}.hero-copy strong small{font-size:32px;margin-right:4px}.hero-copy p{margin:12px 0 22px;color:#321b17;font-size:23px}.hero-tip{display:flex;align-items:center;gap:10px;color:#7b3d20;font-size:20px}.hero-tip img{width:27px}
+    .card{border:1px solid #f1e4dd;border-radius:18px;background:#fff;box-shadow:0 6px 22px rgba(70,31,14,.05);padding:21px 22px;margin-bottom:18px}.section-title{height:43px;display:flex;align-items:center;border-bottom:1px solid #eee5df;margin-bottom:6px}.section-title h2{margin:0;flex:1;font-size:25px}.section-title h2 span{font-size:18px;color:#777;font-weight:400}.section-title b{font-size:20px;color:#777;font-weight:400}.rank-head,.rank-row{display:grid;grid-template-columns:50px 78px 1fr 185px 115px 82px;align-items:center}.rank-head{height:48px;color:#8a7f7a;font-size:18px;text-align:center}.rank-head span:nth-child(1){grid-column:2/4}.rank-row{min-height:87px;border-bottom:1px solid #eee5df}.rank-row:first-of-type{background:linear-gradient(90deg,#fff2e4,#fff);border-radius:15px;border-bottom:0;margin-bottom:2px}.rank-row:last-of-type{border-bottom:0}.drag{width:32px;height:32px}.rank-icon{width:64px;height:64px;border-radius:9px;object-fit:cover}.rank-name b{display:block;font-size:22px;margin-bottom:4px}.rank-name span{color:#6e625e;font-size:17px}.money{height:58px;border:1px solid #ded9d6;border-radius:12px;display:flex;align-items:center;padding:0 15px;background:#fff}.money small{font-size:21px;color:#777;margin-right:12px}.money input{border:0;outline:0;width:100%;font-size:24px;font-weight:750;color:#211512;background:transparent}.percent{text-align:center;color:#777;font-size:23px}.switch{width:58px;height:34px;border:0;border-radius:20px;background:#f23d38;position:relative}.switch i{position:absolute;right:4px;top:4px;width:26px;height:26px;background:#fff;border-radius:50%}.add-rank{height:58px;border:0;background:transparent;color:#ff3e38;font-size:25px;font-weight:750;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border-top:1px solid #eee5df}.add-rank img{width:30px}
+    .method-title{font-size:25px;font-weight:850;margin-bottom:16px;display:flex;gap:8px;align-items:center}.method-title img{width:22px}.method-options{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:22px}.method{height:92px;border:1px solid #eaded7;border-radius:13px;background:#fff;display:grid;grid-template-columns:38px 1fr;align-items:center;padding:0 14px;text-align:left}.method.active{border-color:#ff3e38;background:#fffdfb}.method img{width:32px;height:32px;grid-row:1/3}.method b{font-size:20px;color:#2b120e}.method span{color:#777;font-size:16px}.preview-title{font-size:18px;color:#6d625d;margin-bottom:12px}.preview-box{border:1px solid #f0dfd2;border-radius:13px;overflow:hidden;margin-bottom:21px;background:#fffdfb}.preview-row{height:67px;display:grid;grid-template-columns:50px 145px 1fr 78px;align-items:center;border-bottom:1px solid #eee4dc;padding:0 18px}.preview-row:last-child{border-bottom:0}.preview-row img{width:36px;height:36px}.preview-row b{font-size:21px}.preview-row span{color:#746966;font-size:18px}.preview-row strong{color:#ff3c36;font-size:24px;text-align:right}.notice{height:55px;border-radius:12px;background:#fff3e4;display:flex;align-items:center;gap:12px;padding:0 25px;color:#8d4a26;font-size:18px}.notice img{width:31px}
+    .save{margin-top:22px;width:100%;height:76px;border:0;border-radius:39px;background:linear-gradient(90deg,#ff514a,#f52e2f);color:#fff;font-size:31px;font-weight:950;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 10px 22px rgba(242,48,45,.2)}.save img{width:38px}.safe{text-align:center;color:#8b8582;margin:14px 0 0;font-size:17px}.safe img{width:21px;vertical-align:-4px;margin-right:6px}.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(120%);opacity:0;pointer-events:none;background:rgba(45,18,13,.88);color:#fff;padding:12px 20px;border-radius:28px;font-size:16px;transition:.24s}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    @media(max-width:560px){.phone{padding:22px 16px 14px}.top{height:48px;margin-bottom:18px}.title{font-size:25px}.back{width:42px;height:42px}.team-pill{height:42px;font-size:16px;padding:0 7px 0 12px}.team-pill .avatar{width:40px;height:40px}.hero{height:220px}.hero-art{width:190px;height:140px;right:6px;top:38px;opacity:.9}.hero-copy{padding:24px 0 0 18px;width:74%}.hero-copy h2{font-size:19px}.hero-copy strong{font-size:46px}.hero-copy p{font-size:16px}.hero-tip{font-size:14px}.card{padding:14px 12px}.section-title h2,.method-title{font-size:20px}.section-title b{font-size:14px}.rank-head{display:none}.rank-row{grid-template-columns:34px 50px 1fr 92px 58px 52px;min-height:76px;gap:6px}.rank-icon{width:46px;height:46px}.rank-name b{font-size:16px}.rank-name span{font-size:12px}.money{height:42px;padding:0 7px}.money small{font-size:14px;margin-right:4px}.money input{font-size:16px}.percent{font-size:15px}.switch{width:44px;height:26px}.switch i{width:20px;height:20px;right:3px;top:3px}.method-options{grid-template-columns:1fr;gap:9px}.method{height:66px}.preview-row{grid-template-columns:38px 92px 1fr 48px;height:auto;min-height:58px;padding:8px}.preview-row b{font-size:15px}.preview-row span{font-size:12px}.preview-row strong{font-size:17px}.notice{height:auto;min-height:48px;font-size:14px;padding:8px 12px}.save{height:58px;font-size:23px}}
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <header class="top">
+      <button class="back" data-link="captain-dashboard.html" aria-label="返回"><img src="bonus-ranking-settings-assets/icons/back.svg" alt=""></button>
+      <div class="title">榜单奖金配置</div>
+      <button class="team-pill" data-link="switch-team.html">小凤小队 <img class="down" src="bonus-ranking-settings-assets/icons/down.svg" alt=""><img class="avatar" src="bonus-ranking-settings-assets/images/team-avatar.png" alt=""></button>
+    </header>
+    <section class="hero">
+      <img class="hero-art" src="bonus-ranking-settings-assets/images/hero-trophy.png" alt="">
+      <div class="hero-copy">
+        <h2>本月小队总奖金 <img src="bonus-ranking-settings-assets/icons/info.svg" alt=""></h2>
+        <strong><small>¥</small>8,000</strong>
+        <p>由 10 个产品榜 + 1 个小队总榜组成</p>
+        <div class="hero-tip"><img src="bonus-ranking-settings-assets/icons/shield.svg" alt="">奖金将按本配置分配给各榜单</div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="section-title"><h2>榜单奖金分配 <span>（可拖拽调整顺序）</span></h2><b>已分配 100%（¥8,000）</b></div>
+      <div class="rank-head"><span>榜单名称</span><span>奖金金额</span><span>占比</span><span>是否启用</span></div>
+      
+          <div class="rank-row">
+            <img class="drag" src="bonus-ranking-settings-assets/icons/drag.svg" alt="">
+            <img class="rank-icon" src="bonus-ranking-settings-assets/icons/crown.svg" alt="">
+            <div class="rank-name"><b>小队总榜</b><span>1 个总榜</span></div>
+            <div class="money"><small>￥</small><input value="1,500"></div>
+            <span class="percent">18.75%</span>
+            <button class="switch" data-action="toggle"><i></i></button>
+          </div>
+          <div class="rank-row">
+            <img class="drag" src="bonus-ranking-settings-assets/icons/drag.svg" alt="">
+            <img class="rank-icon" src="bonus-ranking-settings-assets/images/rank-shampoo.png" alt="">
+            <div class="rank-name"><b>洗发水产品榜</b><span>产品榜第 1 名</span></div>
+            <div class="money"><small>￥</small><input value="1,000"></div>
+            <span class="percent">12.50%</span>
+            <button class="switch" data-action="toggle"><i></i></button>
+          </div>
+          <div class="rank-row">
+            <img class="drag" src="bonus-ranking-settings-assets/icons/drag.svg" alt="">
+            <img class="rank-icon" src="bonus-ranking-settings-assets/images/rank-kettle.png" alt="">
+            <div class="rank-name"><b>养生壶产品榜</b><span>产品榜第 2 名</span></div>
+            <div class="money"><small>￥</small><input value="800"></div>
+            <span class="percent">10.00%</span>
+            <button class="switch" data-action="toggle"><i></i></button>
+          </div>
+          <div class="rank-row">
+            <img class="drag" src="bonus-ranking-settings-assets/icons/drag.svg" alt="">
+            <img class="rank-icon" src="bonus-ranking-settings-assets/images/rank-cream.png" alt="">
+            <div class="rank-name"><b>面霜产品榜</b><span>产品榜第 3 名</span></div>
+            <div class="money"><small>￥</small><input value="600"></div>
+            <span class="percent">7.50%</span>
+            <button class="switch" data-action="toggle"><i></i></button>
+          </div>
+          <div class="rank-row">
+            <img class="drag" src="bonus-ranking-settings-assets/icons/drag.svg" alt="">
+            <img class="rank-icon" src="bonus-ranking-settings-assets/images/rank-handcream.png" alt="">
+            <div class="rank-name"><b>护手霜产品榜</b><span>产品榜第 4 名</span></div>
+            <div class="money"><small>￥</small><input value="500"></div>
+            <span class="percent">6.25%</span>
+            <button class="switch" data-action="toggle"><i></i></button>
+          </div>
+          <div class="rank-row">
+            <img class="drag" src="bonus-ranking-settings-assets/icons/drag.svg" alt="">
+            <img class="rank-icon" src="bonus-ranking-settings-assets/icons/other.svg" alt="">
+            <div class="rank-name"><b>其他产品榜</b><span>共 6 个产品榜</span></div>
+            <div class="money"><small>￥</small><input value="2,600"></div>
+            <span class="percent">32.50%</span>
+            <button class="switch" data-action="toggle"><i></i></button>
+          </div>
+      <button class="add-rank" data-action="add"><img src="bonus-ranking-settings-assets/icons/plus.svg" alt="">添加产品榜</button>
+    </section>
+    <section class="card">
+      <div class="method-title">分配方式 <img src="bonus-ranking-settings-assets/icons/info.svg" alt=""></div>
+      <div class="method-options">
+        <button class="method active" data-action="method"><img src="bonus-ranking-settings-assets/icons/radio-on.svg" alt=""><b>按排名分配</b><span>按名次设置比例</span></button>
+        <button class="method" data-action="method"><img src="bonus-ranking-settings-assets/icons/radio-off.svg" alt=""><b>按贡献比例</b><span>按贡献值占比分配</span></button>
+        <button class="method" data-action="method"><img src="bonus-ranking-settings-assets/icons/radio-off.svg" alt=""><b>自定义</b><span>自定义名次区间与比例</span></button>
+      </div>
+      <div class="preview-title">分配预览（以小队总榜为例）</div>
+      <div class="preview-box"><div class="preview-row"><img src="bonus-ranking-settings-assets/icons/trophy-gold.svg" alt=""><b>第 1 名</b><span>排名第 1 名</span><strong>20%</strong></div><div class="preview-row"><img src="bonus-ranking-settings-assets/icons/trophy-silver.svg" alt=""><b>第 2 - 3 名</b><span>并列第 2 - 3 名，各获得</span><strong>10%</strong></div><div class="preview-row"><img src="bonus-ranking-settings-assets/icons/medal.svg" alt=""><b>第 4 - 10 名</b><span>名次 4 - 10 名，平分</span><strong>30%</strong></div><div class="preview-row"><img src="bonus-ranking-settings-assets/icons/people.svg" alt=""><b>其他名次</b><span>第 11 名及以后，按贡献值排名分配</span><strong>40%</strong></div></div>
+      <div class="notice"><img src="bonus-ranking-settings-assets/icons/shield.svg" alt="">修改后仅影响本月未结算的榜单，已结算的榜单不受影响。</div>
+    </section>
+    <button class="save" data-action="save"><img src="bonus-ranking-settings-assets/icons/save.svg" alt="">保存配置</button>
+    <p class="safe"><img src="bonus-ranking-settings-assets/icons/bulb.svg" alt="">奖金将在次月自动结算并公示榜单</p>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script>
+    const toast = document.getElementById('toast');
+    function showToast(text){ toast.textContent=text; toast.classList.add('show'); clearTimeout(window.__t); window.__t=setTimeout(()=>toast.classList.remove('show'),1400); }
+    document.addEventListener('click', event => {
+      const link = event.target.closest('[data-link]');
+      if(link){ location.href = link.dataset.link; return; }
+      const method = event.target.closest('.method');
+      if(method){ document.querySelectorAll('.method').forEach(m=>m.classList.remove('active')); method.classList.add('active'); showToast('已切换分配方式'); return; }
+      const action = event.target.closest('[data-action]');
+      if(action){ const map={toggle:'榜单启用状态已切换',add:'添加产品榜',save:'榜单奖金配置已保存'}; showToast(map[action.dataset.action] || '已处理'); }
+    });
+  </script>
+</body>
+</html>

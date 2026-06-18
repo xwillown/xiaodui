@@ -1,0 +1,16 @@
+reference-05-login.png
+images/benefit-activity.png
+images/benefit-cert.png
+images/benefit-gift.png
+images/brand-logo.png
+images/hero-gift-cup.png
+images/member-1.png
+images/member-2.png
+images/member-3.png
+images/member-4.png
+images/member-5.png
+icons/check.svg
+icons/heart.svg
+icons/lock.svg
+icons/phone.svg
+icons/shield.svg

@@ -1,0 +1,12 @@
+reference-11-feedback.png
+images/bonus-gift.png
+images/certificate-medal.png
+images/product-shampoo.png
+icons/arrow.svg
+icons/back.svg
+icons/camera.svg
+icons/check.svg
+icons/info.svg
+icons/send.svg
+icons/shield.svg
+icons/star.svg

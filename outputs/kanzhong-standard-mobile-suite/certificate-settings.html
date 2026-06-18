@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>证书设置 - 看中小队</title>
+  <style>
+    *{box-sizing:border-box;min-width:0}html,body{margin:0;overflow-x:hidden;background:#fff8f3;color:#2b120e;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',Arial,sans-serif}button{font:inherit;cursor:pointer}.phone{width:100%;max-width:852px;margin:0 auto;min-height:100vh;padding:32px 32px 16px;background:linear-gradient(180deg,#fffaf6 0,#fff 70%,#fff8f1 100%)}
+    .top{height:56px;display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:24px}.back{position:absolute;left:0;width:50px;height:50px;border:0;background:transparent;padding:4px}.back img{width:100%;height:100%}.title{font-size:34px;font-weight:950}.team-pill{position:absolute;right:0;height:52px;border:1px solid #f3b9aa;border-radius:28px;background:#fff8f4;color:#f04434;font-size:22px;font-weight:800;display:flex;align-items:center;gap:5px;padding:0 8px 0 20px}.team-pill .avatar{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #f2bd99}.team-pill .down{width:24px;height:24px}
+    .hero{height:218px;border:1px solid #f0d4c2;border-radius:18px;background:linear-gradient(90deg,#fff3e8,#fffaf4);display:grid;grid-template-columns:182px 1fr 216px;align-items:center;overflow:hidden;margin-bottom:25px}.hero-medal{width:156px;height:150px;margin-left:26px;object-fit:contain}.hero-copy h2{margin:0 0 9px;font-size:28px}.hero-copy p{margin:0 0 24px;color:#6b5b55;font-size:18px}.hero-stats{display:grid;grid-template-columns:1fr 1fr 1fr}.hero-stats div{border-right:1px solid #ead8cf;text-align:center}.hero-stats div:last-child{border-right:0}.hero-stats span{display:block;color:#65372a;font-size:17px;margin-bottom:8px}.hero-stats b{font-size:31px;color:#3a1712}.hero-stats strong{font-size:40px;color:#f33d37}.hero-art{width:213px;height:168px;object-fit:cover;align-self:stretch}
+    .section-head{height:44px;display:flex;align-items:center;margin-bottom:7px;padding:0 12px}.section-head h2{margin:0;flex:1;font-size:24px}.section-head span{font-size:18px;color:#70645f;font-weight:400}.section-head a{color:#5d4238;text-decoration:none;font-size:18px;display:flex;align-items:center;gap:6px}.section-head img{width:22px}
+    .template-list{display:flex;flex-direction:column;gap:12px}.template-card{min-height:360px;border:1px solid #eee1d8;border-radius:14px;background:#fff;display:grid;grid-template-columns:224px 1fr;gap:18px;padding:20px;box-shadow:0 6px 20px rgba(67,31,14,.04)}.cert-side{position:relative}.cert-side span{position:absolute;left:-2px;top:-3px;background:#f1ae4d;color:#fff;border-radius:4px;padding:5px 8px;font-size:18px;font-weight:800;z-index:1}.purple .cert-side span{background:#a981e7}.gray .cert-side span{background:#aaa}.cert-side img{width:203px;height:306px;object-fit:contain;display:block}.template-main{padding-top:4px}.template-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}.template-head h3{margin:0 0 7px;font-size:28px}.template-head h3 b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#f2ad44;color:#fff;font-size:14px;vertical-align:3px}.purple .template-head h3 b{background:#9a77e9}.gray .template-head h3 b{background:#aaa}.template-head p{margin:0;color:#7a706b;font-size:18px}.template-head button{width:40px;height:32px;border:0;background:transparent;padding:0}.template-head button img{width:36px}.condition-box{border:1px solid #eee1d8;border-radius:13px;overflow:hidden}.condition-row{min-height:45px;display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:10px;padding:7px 14px;border-bottom:1px solid #eee1d8;font-size:17px}.condition-row:last-child{border-bottom:0}.condition-row img{width:22px;height:22px}.condition-row small{display:block;color:#8b807b;margin-top:3px}.condition-row strong{font-weight:400;color:#2c211d;text-align:right}.switch{width:52px;height:29px;border:0;border-radius:18px;background:#f13d38;position:relative}.switch i{position:absolute;right:3px;top:3px;width:23px;height:23px;border-radius:50%;background:#fff}.card-actions{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:12px}.card-actions button{height:45px;border-radius:24px;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;font-weight:750}.card-actions img{width:25px}.edit{border:1px solid #ff4a42;color:#ff3d38}.preview{border:1px solid #f2a33d;color:#e88b1f}
+    .add-card{height:85px;border:1px dashed #f1cdb7;border-radius:12px;background:#fffdf9;display:grid;grid-template-columns:86px 1fr 40px;align-items:center;margin:12px 0 14px;padding:0 18px}.add-card img{width:64px;height:64px}.add-card h3{margin:0 0 5px;font-size:24px}.add-card p{margin:0;color:#746965;font-size:17px}.add-card button{border:0;background:transparent;color:#622b1c;font-size:34px}
+    .preview-bar{height:112px;border:1px solid #f1dfd1;border-radius:12px;background:#fff6ec;padding:13px 20px;margin-bottom:14px}.preview-bar h3{margin:0 0 10px;font-size:20px}.preview-bar h3 span{color:#777;font-size:15px;font-weight:400}.rule-flow{display:grid;grid-template-columns:1fr 22px 1fr 22px 1fr 22px 1fr 28px;align-items:center;gap:6px}.rule-flow img{width:48px;height:48px}.rule-flow div{display:grid;grid-template-columns:50px 1fr;align-items:center;gap:7px;font-size:14px}.rule-flow b{font-size:15px}.rule-flow span{font-size:22px;color:#7a4b2e;text-align:center}.save{width:100%;height:76px;border:0;border-radius:39px;background:linear-gradient(90deg,#ff514a,#f52e2f);color:#fff;font-size:31px;font-weight:950;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 10px 22px rgba(242,48,45,.2)}.save img{width:38px}.safe{text-align:center;color:#8b8582;margin:14px 0 0;font-size:17px}.safe img{width:20px;vertical-align:-4px;margin-right:6px}.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(120%);opacity:0;pointer-events:none;background:rgba(45,18,13,.88);color:#fff;padding:12px 20px;border-radius:28px;font-size:16px;transition:.24s}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    @media(max-width:560px){.phone{padding:22px 16px 14px}.top{height:48px;margin-bottom:18px}.title{font-size:25px}.back{width:42px;height:42px}.team-pill{height:42px;font-size:16px;padding:0 7px 0 12px}.team-pill .avatar{width:40px;height:40px}.hero{height:auto;grid-template-columns:96px 1fr;padding:14px}.hero-medal{width:88px;height:88px;margin:0}.hero-copy h2{font-size:21px}.hero-copy p{font-size:14px;margin-bottom:10px}.hero-stats span{font-size:13px}.hero-stats b{font-size:22px}.hero-stats strong{font-size:28px}.hero-art{display:none}.section-head{padding:0}.section-head h2{font-size:20px}.section-head a,.section-head span{font-size:14px}.template-card{grid-template-columns:120px 1fr;gap:10px;padding:12px;min-height:0}.cert-side span{font-size:12px}.cert-side img{width:112px;height:168px}.template-head h3{font-size:19px}.template-head p{font-size:13px}.condition-row{grid-template-columns:24px 1fr auto;font-size:13px;padding:6px 8px}.condition-row img{width:18px;height:18px}.switch{width:42px;height:24px}.switch i{width:18px;height:18px}.card-actions{gap:8px}.card-actions button{height:38px;font-size:14px}.add-card{grid-template-columns:56px 1fr 30px;height:72px}.add-card img{width:46px;height:46px}.add-card h3{font-size:18px}.add-card p{font-size:13px}.preview-bar{height:auto;padding:10px}.rule-flow{grid-template-columns:1fr 12px 1fr;gap:4px}.rule-flow div{grid-template-columns:34px 1fr;font-size:12px}.rule-flow img{width:32px;height:32px}.rule-flow span:nth-of-type(n+3),.rule-flow div:nth-of-type(n+4){display:none}.save{height:58px;font-size:23px}}
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <header class="top">
+      <button class="back" data-link="captain-dashboard.html" aria-label="返回"><img src="certificate-settings-assets/icons/back.svg" alt=""></button>
+      <div class="title">证书设置</div>
+      <button class="team-pill" data-link="switch-team.html">小凤小队 <img class="down" src="certificate-settings-assets/icons/down.svg" alt=""><img class="avatar" src="certificate-settings-assets/images/team-avatar.png" alt=""></button>
+    </header>
+    <section class="hero">
+      <img class="hero-medal" src="certificate-settings-assets/images/hero-medal.png" alt="">
+      <div class="hero-copy">
+        <h2>小凤小队证书管理</h2>
+        <p>认证队员真实体验，给予荣誉认可</p>
+        <div class="hero-stats"><div><span>已启用证书</span><b><strong>3</strong> 个</b></div><div><span>本月已发放</span><b>42 张</b></div><div><span>待发放证书</span><b>9 张</b></div></div>
+      </div>
+      <img class="hero-art" src="certificate-settings-assets/images/hero-certificate.png" alt="">
+    </section>
+    <div class="section-head"><h2>证书模板管理 <span>（可拖拽排序）</span></h2><a href="rules.html"><img src="certificate-settings-assets/icons/info.svg" alt="">证书说明</a></div>
+    <section class="template-list">
+      
+      <article class="template-card gold">
+        <div class="cert-side">
+          <span>已启用</span>
+          <img src="certificate-settings-assets/images/cert-real.png" alt="">
+        </div>
+        <div class="template-main">
+          <div class="template-head">
+            <div><h3>真实体验官 <b>♛</b></h3><p>感谢你认真分享真实使用体验</p></div>
+            <button data-action="more"><img src="certificate-settings-assets/icons/more.svg" alt=""></button>
+          </div>
+          <div class="condition-box">
+          <div class="condition-row">
+            <img src="certificate-settings-assets/icons/calendar.svg" alt="">
+            <div><span>解锁条件</span></div>
+            <strong>完成真实反馈 ≥ 1 条</strong>
+          </div>
+          <div class="condition-row">
+            <img src="certificate-settings-assets/icons/shield.svg" alt="">
+            <div><span>是否需要购物截图</span><small>上传后更容易通过认证</small></div>
+            <strong>选填</strong>
+          </div>
+          <div class="condition-row">
+            <img src="certificate-settings-assets/icons/clock.svg" alt="">
+            <div><span>是否需要队长审核</span></div>
+            <button class="switch active" data-action="toggle"><i></i></button>
+          </div>
+          <div class="condition-row">
+            <img src="certificate-settings-assets/icons/calendar.svg" alt="">
+            <div><span>每月发放上限</span></div>
+            <strong>30 张</strong>
+          </div></div>
+          <div class="card-actions">
+            <button class="edit" data-action="edit"><img src="certificate-settings-assets/icons/edit.svg" alt="">编辑条件</button>
+            <button class="preview" data-action="preview"><img src="certificate-settings-assets/icons/eye.svg" alt="">预览证书</button>
+          </div>
+        </div>
+      </article>
+      <article class="template-card purple">
+        <div class="cert-side">
+          <span>已启用</span>
+          <img src="certificate-settings-assets/images/cert-verified.png" alt="">
+        </div>
+        <div class="template-main">
+          <div class="template-head">
+            <div><h3>认证真实体验官 <b>♛</b></h3><p>持续分享真实体验，值得信赖</p></div>
+            <button data-action="more"><img src="certificate-settings-assets/icons/more.svg" alt=""></button>
+          </div>
+          <div class="condition-box">
+          <div class="condition-row">
+            <img src="certificate-settings-assets/icons/calendar.svg" alt="">
+            <div><span>解锁条件</span><small>且上传实拍照片 ≥ 1 张</small></div>
+            <strong>完成真实反馈 ≥ 3 条</strong>
+          </div>
+          <div class="condition-row">
+            <img src="certificate-settings-assets/icons/shield.svg" alt="">
+            <div><span>是否需要购物截图</span></div>
+            <strong>必填</strong>
+          </div>
+          <div class="condition-row">
+            <img src="certificate-settings-assets/icons/clock.svg" alt="">
+            <div><span>是否需要队长审核</span></div>
+            <button class="switch active" data-action="toggle"><i></i></button>
+          </div>
+          <div class="condition-row">
+            <img src="certificate-settings-assets/icons/calendar.svg" alt="">
+            <div><span>每月发放上限</span></div>
+            <strong>20 张</strong>
+          </div></div>
+          <div class="card-actions">
+            <button class="edit" data-action="edit"><img src="certificate-settings-assets/icons/edit.svg" alt="">编辑条件</button>
+            <button class="preview" data-action="preview"><img src="certificate-settings-assets/icons/eye.svg" alt="">预览证书</button>
+          </div>
+        </div>
+      </article>
+      <article class="template-card gray">
+        <div class="cert-side">
+          <span>已启用</span>
+          <img src="certificate-settings-assets/images/cert-star.png" alt="">
+        </div>
+        <div class="template-main">
+          <div class="template-head">
+            <div><h3>小队贡献之星 <b>♛</b></h3><p>为小队贡献突出，榜样力量</p></div>
+            <button data-action="more"><img src="certificate-settings-assets/icons/more.svg" alt=""></button>
+          </div>
+          <div class="condition-box">
+          <div class="condition-row">
+            <img src="certificate-settings-assets/icons/clock.svg" alt="">
+            <div><span>解锁条件</span></div>
+            <strong>小队总榜排名 前10名</strong>
+          </div>
+          <div class="condition-row">
+            <img src="certificate-settings-assets/icons/shield.svg" alt="">
+            <div><span>是否需要购物截图</span><small>上传后更容易通过认证</small></div>
+            <strong>选填</strong>
+          </div>
+          <div class="condition-row">
+            <img src="certificate-settings-assets/icons/user.svg" alt="">
+            <div><span>是否需要队长审核</span></div>
+            <button class="switch active" data-action="toggle"><i></i></button>
+          </div>
+          <div class="condition-row">
+            <img src="certificate-settings-assets/icons/calendar.svg" alt="">
+            <div><span>每月发放上限</span></div>
+            <strong>10 张</strong>
+          </div></div>
+          <div class="card-actions">
+            <button class="edit" data-action="edit"><img src="certificate-settings-assets/icons/edit.svg" alt="">编辑条件</button>
+            <button class="preview" data-action="preview"><img src="certificate-settings-assets/icons/eye.svg" alt="">预览证书</button>
+          </div>
+        </div>
+      </article>
+    </section>
+    <section class="add-card" data-action="add"><img src="certificate-settings-assets/icons/plus.svg" alt=""><div><h3>新增证书模板</h3><p>自定义解锁条件，创建专属证书</p></div><button>›</button></section>
+    <section class="preview-bar">
+      <h3>解锁条件编辑预览 <span>ⓘ</span></h3>
+      <div class="rule-flow">
+        <div><img src="certificate-settings-assets/icons/chat.svg" alt=""><b>完成真实反馈<br>≥ 3 条</b></div><span>+</span>
+        <div><img src="certificate-settings-assets/icons/camera.svg" alt=""><b>上传产品实拍<br>≥ 1 张</b></div><span>+</span>
+        <div><img src="certificate-settings-assets/icons/doc.svg" alt=""><b>上传购物截图<br>（可选）</b></div><span>+</span>
+        <div><img src="certificate-settings-assets/icons/cup.svg" alt=""><b>小队总榜排名<br>前 10 名</b></div><span>›</span>
+      </div>
+    </section>
+    <button class="save" data-action="save"><img src="certificate-settings-assets/icons/save.svg" alt="">保存设置</button>
+    <p class="safe"><img src="certificate-settings-assets/icons/lock.svg" alt="">设置仅队长可见，修改后立即生效</p>
+  </main>
+  <div class="toast" id="toast"></div>
+  <script>
+    const toast = document.getElementById('toast');
+    function showToast(text){ toast.textContent=text; toast.classList.add('show'); clearTimeout(window.__t); window.__t=setTimeout(()=>toast.classList.remove('show'),1400); }
+    document.addEventListener('click', event => {
+      const link = event.target.closest('[data-link]');
+      if(link){ location.href = link.dataset.link; return; }
+      const action = event.target.closest('[data-action]');
+      if(action){ const map={toggle:'审核开关已切换',more:'更多证书操作',edit:'打开证书条件编辑',preview:'预览证书效果',add:'新增证书模板',save:'证书设置已保存'}; showToast(map[action.dataset.action] || '已处理'); }
+    });
+  </script>
+</body>
+</html>

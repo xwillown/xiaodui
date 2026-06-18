@@ -1,0 +1,2237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>看中小队 - 手机交互原型</title>
+  <style>
+    :root {
+      --bg: #fff8f3;
+      --panel: #fffdfb;
+      --panel-2: #fff5ed;
+      --text: #321913;
+      --muted: #8f7970;
+      --line: #f0ded5;
+      --red: #ff5a55;
+      --red-dark: #e9453f;
+      --gold: #d9952d;
+      --green: #73b45a;
+      --blue: #6d73ff;
+      --shadow: 0 14px 36px rgba(98, 55, 34, .10);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 82% 2%, rgba(255, 193, 174, .55), transparent 34%),
+        linear-gradient(180deg, #fff6f0 0%, #fffdfb 44%, #fff8f3 100%);
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      background: none;
+      color: inherit;
+    }
+
+    .shell {
+      width: min(100%, 430px);
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: 88px;
+      overflow: hidden;
+    }
+
+    .screen {
+      display: none;
+      padding: 18px 14px 0;
+      animation: rise .18s ease;
+    }
+
+    .screen.active { display: block; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 48px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 28px;
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .brand-mark:before,
+    .brand-mark:after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 28px;
+      border-radius: 20px 20px 7px 7px;
+      background: linear-gradient(135deg, #ff746d, #ff4e4e);
+      transform-origin: 50% 78%;
+    }
+
+    .brand-mark:before { left: 4px; transform: rotate(-42deg); }
+    .brand-mark:after { right: 4px; transform: rotate(42deg); }
+
+    .brand-title {
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #7f5b4d;
+      margin-top: 2px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .72);
+      box-shadow: inset 0 0 0 1px var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: 20px;
+    }
+
+    .svg-icon {
+      width: 1em;
+      height: 1em;
+      display: inline-block;
+      vertical-align: -0.15em;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .icon-btn .svg-icon {
+      width: 22px;
+      height: 22px;
+    }
+
+    .pill .svg-icon,
+    .outline-btn .svg-icon,
+    .primary-btn .svg-icon,
+    .small-red .svg-icon,
+    .small-ghost .svg-icon {
+      width: 16px;
+      height: 16px;
+      margin-right: 5px;
+    }
+
+    .badge-dot {
+      position: absolute;
+      top: 0;
+      right: 0;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 12px;
+      background: var(--red);
+      color: white;
+      font-size: 12px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #fff7f0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 9px 14px;
+      background: rgba(255, 255, 255, .75);
+      color: #5d3328;
+      box-shadow: inset 0 0 0 1px var(--line);
+      white-space: nowrap;
+    }
+
+    .rule-pill {
+      font-weight: 700;
+      background: #f8ebe5;
+    }
+
+    .hero {
+      padding: 18px 2px 10px;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      font-size: 29px;
+      line-height: 1.18;
+      letter-spacing: 0;
+      font-weight: 900;
+    }
+
+    .lead {
+      margin-top: 12px;
+      font-size: 16px;
+      line-height: 1.72;
+      color: #6f5a52;
+    }
+
+    .value-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 14px;
+    }
+
+    .value {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .value-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      margin: 0 auto 7px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #fff6dd, #fff);
+      box-shadow: inset 0 0 0 1px #f0c987;
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .value-icon .svg-icon {
+      width: 23px;
+      height: 23px;
+      stroke-width: 2.4;
+    }
+
+    .value strong {
+      display: block;
+      color: #5b352b;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, .88);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .souvenir {
+      margin-top: 10px;
+      min-height: 132px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      background:
+        radial-gradient(circle at 88% 17%, rgba(255, 133, 121, .36), transparent 36%),
+        linear-gradient(135deg, #fff8ea 0%, #fff3eb 48%, #fff 100%);
+    }
+
+    .souvenir-copy {
+      padding: 17px 14px;
+    }
+
+    .eyebrow {
+      color: #a75c24;
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 9px;
+    }
+
+    .souvenir h2 {
+      font-size: 22px;
+      line-height: 1.25;
+      margin-bottom: 8px;
+    }
+
+    .souvenir p {
+      color: #8a5b4a;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .outline-btn {
+      border: 1px solid #d5914c;
+      color: #8b4c22;
+      background: rgba(255,255,255,.42);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-weight: 700;
+    }
+
+    .gift-art, .product-art {
+      min-height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mug {
+      width: 78px;
+      height: 86px;
+      border-radius: 15px 15px 26px 26px;
+      background: linear-gradient(135deg, #fff, #f6d1c0);
+      position: absolute;
+      right: 44px;
+      bottom: 21px;
+      box-shadow: 0 12px 24px rgba(128, 68, 46, .22);
+    }
+
+    .mug:before {
+      content: "";
+      position: absolute;
+      left: 22px;
+      top: 24px;
+      width: 34px;
+      height: 28px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 45%, #dca36a 0 2px, transparent 3px),
+        radial-gradient(circle at 32% 58%, #9ab26d 0 4px, transparent 5px),
+        radial-gradient(circle at 66% 58%, #f0b1aa 0 4px, transparent 5px);
+      opacity: .9;
+    }
+
+    .mug:after {
+      content: "";
+      position: absolute;
+      right: -21px;
+      top: 22px;
+      width: 28px;
+      height: 34px;
+      border: 8px solid #d8a360;
+      border-left: 0;
+      border-radius: 0 22px 22px 0;
+    }
+
+    .tote {
+      width: 84px;
+      height: 88px;
+      border-radius: 12px 12px 4px 4px;
+      background: #f3dfc5;
+      position: absolute;
+      right: 8px;
+      bottom: 12px;
+      box-shadow: 0 10px 22px rgba(112, 74, 41, .18);
+    }
+
+    .tote:after {
+      content: "TEAM";
+      position: absolute;
+      left: 18px;
+      bottom: 20px;
+      color: #9d7a4f;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .tote:before {
+      content: "";
+      position: absolute;
+      top: -22px;
+      left: 22px;
+      width: 38px;
+      height: 32px;
+      border: 5px solid #d8b78f;
+      border-bottom: 0;
+      border-radius: 22px 22px 0 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 23px 2px 11px;
+      gap: 10px;
+    }
+
+    .section-head h2 {
+      font-size: 21px;
+      font-weight: 900;
+    }
+
+    .section-head span, .link {
+      color: #9a8278;
+      font-size: 13px;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .team-card {
+      padding: 13px;
+      min-height: 150px;
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      column-gap: 10px;
+      row-gap: 7px;
+      align-items: start;
+    }
+
+    .avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f7c8b4, #fff0e5);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.75);
+      position: relative;
+      overflow: hidden;
+      flex: 0 0 auto;
+    }
+
+    .avatar:before {
+      content: "";
+      position: absolute;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: #5b342a;
+      left: 15px;
+      top: 10px;
+      box-shadow: 10px -2px 0 #5b342a;
+    }
+
+    .avatar:after {
+      content: "";
+      position: absolute;
+      width: 41px;
+      height: 25px;
+      border-radius: 50% 50% 0 0;
+      background: #fff7f1;
+      left: 8px;
+      bottom: 0;
+    }
+
+    .avatar.male { background: linear-gradient(135deg, #d9e7ef, #fff); }
+    .avatar.male:before { background: #1f1f1f; box-shadow: 9px -1px 0 #1f1f1f; }
+    .avatar.green { background: linear-gradient(135deg, #d8ead0, #fff); }
+    .avatar.red { background: linear-gradient(135deg, #ffb5b2, #fff); }
+
+    .team-name {
+      font-size: 17px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .captain {
+      color: var(--gold);
+      font-size: 12px;
+      margin-left: 4px;
+      font-weight: 700;
+    }
+
+    .amount {
+      color: var(--red);
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .mini {
+      color: #88766e;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .join-btn, .primary-btn {
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff6b62, #ff4949);
+      color: white;
+      padding: 10px 14px;
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(255, 80, 76, .24);
+    }
+
+    .join-btn {
+      grid-column: 2;
+      padding: 8px 13px;
+      justify-self: start;
+      font-size: 14px;
+    }
+
+    .soft-btn {
+      display: block;
+      margin: 13px auto 0;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.82);
+      color: #74625a;
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: min(100%, 430px);
+      height: 72px;
+      background: rgba(255,255,255,.95);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+
+    .bottom-nav.hidden {
+      display: none;
+    }
+
+    .nav-item {
+      display: grid;
+      place-items: center;
+      align-content: center;
+      gap: 4px;
+      color: #70635f;
+      font-size: 12px;
+    }
+
+    .nav-ico {
+      width: 24px;
+      height: 24px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+
+    .nav-ico .svg-icon {
+      width: 21px;
+      height: 21px;
+    }
+
+    .nav-item.active {
+      color: var(--red);
+      font-weight: 800;
+    }
+
+    .nav-item.active .nav-ico {
+      background: var(--red);
+      color: white;
+    }
+
+    .back-title {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .back-title h1 {
+      font-size: 22px;
+      text-align: center;
+    }
+
+    .team-selector {
+      border: 1px solid #ffaaa2;
+      background: #fff1ed;
+      color: var(--red-dark);
+      font-weight: 900;
+      padding: 11px 17px;
+      border-radius: 999px;
+    }
+
+    .switch-panel {
+      padding: 13px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .avatar-stack {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .avatar-stack .mini-avatar {
+      text-align: center;
+      font-size: 12px;
+      color: #715b53;
+    }
+
+    .mini-avatar .avatar {
+      width: 42px;
+      height: 42px;
+      margin-bottom: 4px;
+    }
+
+    .mini-avatar.selected .avatar {
+      outline: 3px solid var(--red);
+    }
+
+    .team-hero {
+      padding: 18px 16px 15px;
+      margin-bottom: 12px;
+    }
+
+    .team-identity {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 13px;
+      align-items: center;
+    }
+
+    .team-identity .avatar {
+      width: 76px;
+      height: 76px;
+    }
+
+    .team-identity h2 {
+      font-size: 27px;
+      margin-bottom: 6px;
+    }
+
+    .stats {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--line);
+      padding-top: 15px;
+    }
+
+    .stat {
+      text-align: center;
+      border-right: 1px solid var(--line);
+      min-width: 0;
+    }
+
+    .stat:last-child { border-right: 0; }
+    .stat .label { font-size: 12px; color: #917d74; margin-bottom: 5px; }
+    .stat .num { font-size: 22px; font-weight: 900; }
+    .stat .num.red { color: var(--red); }
+
+    .team-rule {
+      margin-top: 11px;
+      display: flex;
+      justify-content: space-between;
+      color: #8a766e;
+      font-size: 12px;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin: 12px 0;
+    }
+
+    .action {
+      padding: 13px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 72px;
+    }
+
+    .action-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 24px;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .action-icon .svg-icon {
+      width: 23px;
+      height: 23px;
+      stroke-width: 2.6;
+    }
+
+    .action strong { display: block; font-size: 15px; }
+    .action span { display: block; color: var(--muted); font-size: 11px; margin-top: 3px; }
+
+    .rows {
+      padding: 0 12px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 82px 1fr auto;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f2e5de;
+      align-items: center;
+    }
+
+    .row:last-child { border-bottom: 0; }
+
+    .thumb {
+      width: 82px;
+      height: 70px;
+      border-radius: 10px;
+      background:
+        radial-gradient(circle at 65% 30%, rgba(255,255,255,.8), transparent 24%),
+        linear-gradient(135deg, #d9ead1, #fff0d8);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .thumb:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 84% 18%, rgba(255,255,255,.8), transparent 16%),
+        radial-gradient(circle at 16% 80%, rgba(255,255,255,.55), transparent 18%);
+      pointer-events: none;
+    }
+
+    .thumb:after {
+      content: "";
+      position: absolute;
+      left: 24px;
+      top: 16px;
+      width: 26px;
+      height: 42px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #fff, #e5c47c);
+      box-shadow: 21px 0 0 #f6ead2;
+    }
+
+    .thumb .label,
+    .big-product .label {
+      position: absolute;
+      left: 27px;
+      top: 32px;
+      width: 20px;
+      writing-mode: vertical-rl;
+      font-size: 7px;
+      line-height: 1;
+      letter-spacing: .5px;
+      color: #2d2a22;
+      font-weight: 800;
+      z-index: 2;
+      opacity: .72;
+    }
+
+    .thumb.kettle { background: linear-gradient(135deg, #f5dec2, #fff8ed); }
+    .thumb.kettle:after {
+      left: 18px; top: 22px; width: 52px; height: 34px; border-radius: 15px;
+      background: linear-gradient(180deg, #fff, #c98235); box-shadow: none;
+    }
+    .thumb.cream { background: linear-gradient(135deg, #fff3e5, #fbdecf); }
+    .thumb.cream:after {
+      left: 20px; top: 28px; width: 44px; height: 26px; border-radius: 50% 50% 12px 12px;
+      background: #fff; box-shadow: 0 -8px 0 rgba(255,255,255,.65);
+    }
+
+    .row-title { font-weight: 900; font-size: 15px; margin-bottom: 6px; }
+    .row-meta { font-size: 12px; color: #806e66; line-height: 1.6; }
+    .status {
+      display: inline-flex;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .status.green { background: #e8f6e3; color: #3d9439; }
+    .status.orange { background: #fff1df; color: #d88421; }
+    .status.red { background: #fff0f0; color: var(--red); }
+
+    .row-actions {
+      display: grid;
+      gap: 8px;
+    }
+
+    .small-red {
+      background: var(--red);
+      color: white;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-weight: 800;
+    }
+
+    .small-ghost {
+      border: 1px solid #e1d2ca;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-weight: 800;
+      background: #fff;
+    }
+
+    .cert-progress {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      align-items: center;
+      gap: 11px;
+      padding: 13px;
+      margin-top: 13px;
+    }
+
+    .medal {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffe4a3, #c98124);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 900;
+      position: relative;
+    }
+
+    .medal:after {
+      content: "";
+      position: absolute;
+      left: 9px;
+      right: 9px;
+      bottom: -11px;
+      height: 14px;
+      background: linear-gradient(135deg, #d5543e 48%, transparent 50%), linear-gradient(-135deg, #e98b46 48%, transparent 50%);
+      z-index: -1;
+    }
+
+    .progress-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: #eaded9;
+      overflow: hidden;
+      margin-top: 7px;
+    }
+
+    .progress-bar span {
+      display: block;
+      height: 100%;
+      background: var(--red);
+      width: 33%;
+      border-radius: inherit;
+    }
+
+    .product-hero {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 12px;
+    }
+
+    .big-product {
+      height: 210px;
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 70% 20%, rgba(255,255,255,.8), transparent 22%),
+        linear-gradient(135deg, #cee4bf, #fff7e5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .big-product:after {
+      content: "";
+      position: absolute;
+      left: 108px;
+      bottom: 30px;
+      width: 52px;
+      height: 122px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #fff, #f0dfba);
+      box-shadow: 0 12px 18px rgba(103, 74, 37, .18);
+    }
+
+    .big-product:before,
+    .big-product .bottle {
+      content: "";
+      position: absolute;
+      bottom: 28px;
+      width: 52px;
+      height: 122px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #fff, #e5c072);
+      box-shadow: 0 12px 18px rgba(103, 74, 37, .18);
+    }
+
+    .big-product:before { left: 39px; }
+
+    .big-product .brand-label {
+      position: absolute;
+      left: 47px;
+      bottom: 70px;
+      color: #2f2c22;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      transform: rotate(-90deg);
+      z-index: 3;
+    }
+
+    .product-info h1 {
+      font-size: 23px;
+      margin: 8px 0;
+    }
+
+    .product-info .sub {
+      color: #6f5f57;
+      line-height: 1.45;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .inline-avatars {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin: 8px 0;
+    }
+
+    .tiny-face {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f3c4b1, #fff);
+      border: 1px solid white;
+      margin-left: -5px;
+    }
+
+    .tiny-face:first-child { margin-left: 0; }
+
+    .bonus-box {
+      background: linear-gradient(135deg, #fff3dd, #fff);
+      border: 1px solid #f0c783;
+      border-radius: 13px;
+      padding: 11px 14px;
+      color: #a6621b;
+      font-weight: 900;
+      margin-top: 10px;
+    }
+
+    .bonus-box strong {
+      display: block;
+      color: var(--red);
+      font-size: 31px;
+      line-height: 1.05;
+    }
+
+    .big-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 13px 0;
+      margin-bottom: 12px;
+    }
+
+    .big-action {
+      text-align: center;
+      border-right: 1px solid var(--line);
+      color: #59433b;
+      font-weight: 800;
+    }
+
+    .big-action:last-child { border-right: 0; }
+    .circle {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 7px;
+      border: 2px solid var(--red);
+      color: var(--red);
+      font-weight: 900;
+      font-size: 23px;
+    }
+
+    .circle .svg-icon {
+      width: 22px;
+      height: 22px;
+      stroke-width: 2.5;
+    }
+
+    .big-action.green .circle { border-color: #27a94f; color: #27a94f; }
+    .big-action.gold .circle { border-color: var(--gold); color: var(--gold); }
+    .big-action span { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; font-weight: 400; }
+
+    .poll {
+      padding: 16px 12px;
+      margin-bottom: 12px;
+    }
+
+    .poll h2 {
+      font-size: 17px;
+      margin-bottom: 11px;
+    }
+
+    .poll-options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .poll-option {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 4px;
+      text-align: center;
+      background: #fff;
+      font-weight: 800;
+    }
+
+    .poll-option.selected {
+      border-color: var(--red);
+      color: var(--red);
+      background: #fff6f3;
+    }
+
+    .poll-option span {
+      display: block;
+      color: #9b8379;
+      font-size: 11px;
+      margin-top: 5px;
+      font-weight: 400;
+    }
+
+    .rank-card {
+      padding: 15px 12px;
+      margin-bottom: 12px;
+    }
+
+    .top5 {
+      display: flex;
+      justify-content: space-between;
+      text-align: center;
+      margin: 14px 0;
+    }
+
+    .ranker .avatar {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 6px;
+    }
+
+    .ranker strong { font-size: 12px; display: block; }
+    .ranker span { font-size: 12px; color: #795f55; }
+
+    .mine-strip {
+      display: flex;
+      justify-content: space-between;
+      background: #fff0ef;
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-weight: 800;
+    }
+
+    .form-card {
+      padding: 15px 13px;
+      margin-bottom: 12px;
+    }
+
+    .form-row {
+      min-height: 52px;
+      border-top: 1px solid #f1e4dd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 15px;
+    }
+
+    .form-row:first-of-type { border-top: 0; }
+    .form-row .req { color: var(--red); }
+    .form-row .hint { color: #aaa; text-align: right; font-size: 14px; }
+
+    .input, .textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+      color: var(--text);
+      outline: 0;
+    }
+
+    .textarea {
+      min-height: 98px;
+      resize: vertical;
+    }
+
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-weight: 900;
+      margin-bottom: 7px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 8px 13px;
+      color: #634b42;
+      font-weight: 700;
+    }
+
+    .chip.active {
+      background: #fff0ee;
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .sticky-cta {
+      position: sticky;
+      bottom: 82px;
+      z-index: 10;
+      display: grid;
+      margin-top: 14px;
+    }
+
+    .leaderboard-summary {
+      padding: 15px 13px;
+      margin-bottom: 12px;
+    }
+
+    .segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f6eae3;
+      padding: 4px;
+      border-radius: 999px;
+      margin: 12px 0;
+    }
+
+    .segment button {
+      border-radius: 999px;
+      padding: 9px;
+      color: #7d665c;
+      font-weight: 900;
+    }
+
+    .segment button.active {
+      background: white;
+      color: var(--red);
+      box-shadow: 0 5px 12px rgba(98, 55, 34, .08);
+    }
+
+    .podium {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: end;
+      gap: 8px;
+      text-align: center;
+      margin: 12px 0;
+    }
+
+    .podium .place {
+      background: linear-gradient(180deg, #fff7e8, #fff);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 6px;
+    }
+
+    .podium .first { padding-top: 20px; }
+
+    .list-row {
+      display: grid;
+      grid-template-columns: 32px 42px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0;
+      border-top: 1px solid #f1e4dd;
+    }
+
+    .list-row .avatar { width: 38px; height: 38px; }
+    .list-row .score { color: var(--red); font-weight: 900; }
+
+    .profile-card {
+      padding: 16px 14px;
+      margin-bottom: 13px;
+    }
+
+    .profile-top {
+      display: grid;
+      grid-template-columns: 78px 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .profile-top .avatar { width: 78px; height: 78px; }
+    .profile-top h2 { font-size: 25px; }
+
+    .verify {
+      display: inline-flex;
+      padding: 4px 8px;
+      background: #fff5df;
+      color: #b76d16;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      margin-left: 5px;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--line);
+      margin-top: 15px;
+      padding-top: 13px;
+      text-align: center;
+    }
+
+    .profile-stats strong {
+      display: block;
+      font-size: 22px;
+      margin-top: 4px;
+    }
+
+    .my-team {
+      padding: 12px 11px;
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border-bottom: 1px solid #f1e4dd;
+    }
+
+    .my-team:last-child { border-bottom: 0; }
+    .my-team .avatar { width: 48px; height: 48px; }
+
+    .my-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #8a766e;
+    }
+
+    .my-metrics strong {
+      display: block;
+      color: var(--text);
+      font-size: 15px;
+      margin-top: 2px;
+    }
+
+    .certificate {
+      min-width: 146px;
+      height: 94px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #fff9ec, #fff);
+      border: 1px solid #edc98d;
+      padding: 13px;
+      text-align: center;
+      flex: 0 0 auto;
+    }
+
+    .cert-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 2px 1px 8px;
+    }
+
+    .certificate.locked {
+      filter: grayscale(1);
+      opacity: .72;
+    }
+
+    .task {
+      display: grid;
+      grid-template-columns: 38px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      min-height: 56px;
+      border-top: 1px solid #f1e4dd;
+    }
+
+    .task:first-child { border-top: 0; }
+
+    .notice {
+      font-size: 12px;
+      color: #8a6b39;
+      background: #fff5df;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #f2d9a8;
+      line-height: 1.55;
+    }
+
+    .auth-wrap {
+      min-height: calc(100vh - 110px);
+      display: grid;
+      align-content: center;
+      gap: 16px;
+      padding: 20px 2px 0;
+    }
+
+    .auth-card {
+      padding: 22px 18px;
+    }
+
+    .auth-card h1 {
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    .auth-card .lead {
+      font-size: 15px;
+      margin-bottom: 20px;
+    }
+
+    .login-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: #f6eae3;
+      margin-bottom: 17px;
+    }
+
+    .login-tabs button {
+      padding: 10px;
+      border-radius: 999px;
+      font-weight: 900;
+      color: #806c63;
+    }
+
+    .login-tabs button.active {
+      background: #fff;
+      color: var(--red);
+      box-shadow: 0 5px 12px rgba(98,55,34,.08);
+    }
+
+    .code-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .avatar-picker {
+      display: grid;
+      place-items: center;
+      margin: 8px 0 18px;
+    }
+
+    .avatar-picker .avatar {
+      width: 104px;
+      height: 104px;
+      margin-bottom: 10px;
+      outline: 5px solid rgba(255,255,255,.8);
+      box-shadow: var(--shadow);
+    }
+
+    .upload-avatar {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #fff0ee;
+      color: var(--red);
+      font-weight: 900;
+    }
+
+    .identity-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-top: 10px;
+    }
+
+    .identity-card {
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 11px 7px;
+      text-align: center;
+      background: #fff;
+      color: #6c574f;
+      font-weight: 800;
+      min-height: 76px;
+    }
+
+    .identity-card.active {
+      border-color: var(--red);
+      background: #fff4f1;
+      color: var(--red);
+    }
+
+    .privacy-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: #8d7970;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 86px;
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(55, 33, 26, .92);
+      color: white;
+      padding: 10px 15px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s ease;
+      z-index: 40;
+      font-size: 13px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 370px) {
+      .team-card { grid-template-columns: 50px 1fr; padding: 11px; }
+      .avatar { width: 50px; height: 50px; }
+      .team-name { font-size: 15px; }
+      .amount { font-size: 18px; }
+      h1 { font-size: 26px; }
+      .product-hero { grid-template-columns: 1fr; }
+      .big-product { height: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section id="login" class="screen">
+      <div class="auth-wrap">
+        <div class="brand" style="justify-content:center">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div>
+            <div class="brand-title">看中小队</div>
+            <div class="brand-sub">一起选好物</div>
+          </div>
+        </div>
+        <div class="card auth-card">
+          <h1>欢迎加入看中小队</h1>
+          <p class="lead">登录后可以加入熟悉的带头人小队，参与真实反馈，领取证书和小队纪念品。</p>
+          <div class="login-tabs">
+            <button class="active">验证码登录</button>
+            <button data-toast="微信授权已模拟">微信快捷登录</button>
+          </div>
+          <div class="field">
+            <label>手机号</label>
+            <input class="input" value="138 0000 0000" />
+          </div>
+          <div class="field">
+            <label>验证码</label>
+            <div class="code-row">
+              <input class="input" value="8866" />
+              <button class="outline-btn" data-toast="验证码已发送">获取验证码</button>
+            </div>
+          </div>
+          <button class="primary-btn" style="width:100%;margin-top:6px" data-go="profileSetup">登录 / 注册</button>
+          <div class="privacy-line">
+            <input type="checkbox" checked />
+            <span>我已阅读并同意《用户协议》和《隐私说明》，平台仅用于小队活动与真实反馈认证。</span>
+          </div>
+        </div>
+        <button class="soft-btn" data-go="home">先看看小队</button>
+      </div>
+    </section>
+
+    <section id="profileSetup" class="screen">
+      <div class="back-title">
+        <button class="icon-btn" data-go="login">〈</button>
+        <h1>设置头像昵称</h1>
+        <button class="link" data-go="home">跳过</button>
+      </div>
+      <div class="card auth-card">
+        <h1>让队长认识你</h1>
+        <p class="lead">设置一个大家熟悉的头像和昵称，加入小队后更容易被看见。</p>
+        <div class="avatar-picker">
+          <div class="avatar"></div>
+          <button class="upload-avatar" data-toast="已模拟选择头像">更换头像</button>
+        </div>
+        <div class="field">
+          <label>昵称 *</label>
+          <input class="input" value="小美" />
+        </div>
+        <div class="field">
+          <label>个人介绍</label>
+          <textarea class="textarea" style="min-height:78px">认真生活，热爱分享好物</textarea>
+        </div>
+        <div class="field">
+          <label>你更常关注什么？</label>
+          <div class="chip-row">
+            <button class="chip active">护肤美妆</button>
+            <button class="chip active">家居日用</button>
+            <button class="chip">健康滋补</button>
+            <button class="chip">服饰内衣</button>
+          </div>
+        </div>
+        <button class="primary-btn" style="width:100%" data-go="identitySetup">保存并继续</button>
+      </div>
+    </section>
+
+    <section id="identitySetup" class="screen">
+      <div class="back-title">
+        <button class="icon-btn" data-go="profileSetup">〈</button>
+        <h1>完善认证资料</h1>
+        <button class="link" data-go="home">稍后</button>
+      </div>
+      <div class="card auth-card">
+        <h1>帮助小队确认真实身份</h1>
+        <p class="lead">这些信息只用于小队活动、证书和纪念品领取，不会展示给其他队员。</p>
+        <div class="field">
+          <label>你的身份</label>
+          <div class="identity-grid">
+            <button class="identity-card active">直播间老朋友</button>
+            <button class="identity-card">好物爱分享</button>
+            <button class="identity-card">小队带头人</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>常用收货地区</label>
+          <input class="input" placeholder="例如：浙江杭州" />
+        </div>
+        <div class="field">
+          <label>购买用户认证</label>
+          <button class="input" style="text-align:left;color:#9b8379" data-toast="已模拟上传购买截图">上传直播间购买截图（选填）</button>
+        </div>
+        <div class="notice">上传购买截图不是必须，但能更快通过认证，也更容易领取认证证书和纪念品。可遮挡隐私信息。</div>
+        <button class="primary-btn" style="width:100%;margin-top:14px" data-go="home" data-toast="资料已保存">完成设置，进入首页</button>
+      </div>
+    </section>
+
+    <section id="home" class="screen active">
+      <div class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true"></div>
+          <div>
+            <div class="brand-title">看中小队</div>
+            <div class="brand-sub">一起选好物</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="icon-btn" data-icon="bell" data-toast="暂无新通知" aria-label="通知"><span class="badge-dot">3</span></button>
+          <button class="pill" data-go="login">登录</button>
+          <button class="pill rule-pill" data-go="rules">规则说明</button>
+        </div>
+      </div>
+
+      <div class="hero">
+        <h1>选一个熟悉的带头人加入</h1>
+        <p class="lead">跟着小队一起推荐好物、写真反馈，解锁证书和小队纪念品。</p>
+      </div>
+
+      <div class="value-row">
+        <div class="value"><div class="value-icon" data-icon="shield-check"></div><strong>本月奖励池</strong>本月分配</div>
+        <div class="value"><div class="value-icon" data-icon="certificate"></div><strong>荣誉证书</strong>队长认可</div>
+        <div class="value"><div class="value-icon" data-icon="gift"></div><strong>小队纪念品</strong>专属礼遇</div>
+      </div>
+
+      <div class="card souvenir">
+        <div class="souvenir-copy">
+          <div class="eyebrow">本月小队纪念品</div>
+          <h2>小凤小队 · 暖心纪念杯</h2>
+          <p>完成真实反馈，领取专属纪念品。</p>
+          <button class="outline-btn" data-go="souvenir">查看领取条件</button>
+        </div>
+        <div class="gift-art" aria-hidden="true"><div class="tote"></div><div class="mug"></div></div>
+      </div>
+
+      <div class="section-head">
+        <h2>选择你想加入的小队</h2>
+        <span>可同时加入多个小队</span>
+      </div>
+      <div class="team-grid" id="teamGrid"></div>
+      <button class="soft-btn" data-toast="已展示全部带头人">查看全部带头人</button>
+    </section>
+
+    <section id="team" class="screen">
+      <div class="topbar">
+        <button class="icon-btn" data-icon="home" data-go="home"></button>
+        <button class="team-selector" data-go="switch">小凤小队 ▼</button>
+        <button class="pill" data-go="switch">切换小队</button>
+        <button class="icon-btn" data-icon="share" data-toast="已复制分享链接"></button>
+      </div>
+
+      <div class="card switch-panel">
+        <div>
+          <div style="font-weight:900">已加入 3 个小队</div>
+          <div class="avatar-stack">
+            <button class="mini-avatar selected" data-toast="当前是小凤小队"><span class="avatar red"></span>小凤</button>
+            <button class="mini-avatar" data-toast="已切换到娜姐小队"><span class="avatar"></span>娜姐</button>
+            <button class="mini-avatar" data-toast="已切换到红姐小队"><span class="avatar green"></span>红姐</button>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <button class="link" data-go="switch">管理我的小队 〉</button><br><br>
+          <button class="join-btn" data-go="switch">切换</button>
+        </div>
+      </div>
+
+      <div class="card team-hero">
+        <div class="team-identity">
+          <div class="avatar red"></div>
+          <div>
+            <h2>小凤小队 <span class="captain">队长</span></h2>
+            <p class="lead" style="font-size:14px;margin-top:0">一起推荐好物，认真反馈拿认可</p>
+            <button class="pill" data-icon="info" data-go="rules">小队规则 〉</button>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="label">本月总奖金</div><div class="num red">¥8,000</div></div>
+          <div class="stat"><div class="label">活动产品</div><div class="num">8/10</div></div>
+          <div class="stat"><div class="label">队员</div><div class="num">128</div></div>
+          <div class="stat"><div class="label">我的排名</div><div class="num">12</div></div>
+        </div>
+        <div class="team-rule"><span>10个产品榜 + 1个小队总榜</span><button class="link" data-go="rules">规则说明 〉</button></div>
+      </div>
+
+      <div class="action-row">
+        <button class="card action" data-go="recommend"><span class="action-icon" data-icon="plus" style="background:var(--red)"></span><span><strong>推荐产品</strong><span>分享正在用的好物</span></span></button>
+        <button class="card action" data-go="feedback"><span class="action-icon" data-icon="edit" style="background:#f39a18"></span><span><strong>写真实反馈</strong><span>真实体验很重要</span></span></button>
+        <button class="card action" data-go="leaderboard"><span class="action-icon" data-icon="bar-chart" style="background:var(--blue)"></span><span><strong>看总榜</strong><span>看看大家的贡献</span></span></button>
+      </div>
+
+      <div class="card souvenir">
+        <div class="souvenir-copy">
+          <div class="eyebrow">本月小队纪念品</div>
+          <h2>小凤暖心纪念杯 <span class="pill" style="font-size:12px;padding:4px 8px">限量30份</span></h2>
+          <p>真实反馈 + 产品实拍，可申请领取。</p>
+          <button class="outline-btn" data-go="souvenir">查看领取条件</button>
+        </div>
+        <div class="gift-art" aria-hidden="true"><div class="mug"></div></div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="section-head" style="margin:0;padding:14px 12px 0">
+          <h2>本月活动产品 <span style="font-size:15px;color:#7f6b63">(8/10)</span></h2>
+          <button class="link" data-go="products">全部产品 〉</button>
+        </div>
+        <div class="rows" id="teamProducts"></div>
+      </div>
+
+      <div class="card cert-progress">
+        <div class="medal" data-icon="certificate"></div>
+        <div>
+          <strong>真实体验官证书</strong>
+          <div class="mini">再完成 2 条真实反馈即可申请证书</div>
+          <div class="progress-bar"><span></span></div>
+        </div>
+        <button class="join-btn" data-go="feedback">去完成</button>
+      </div>
+    </section>
+
+    <section id="switch" class="screen">
+      <div class="back-title">
+        <button class="icon-btn" data-icon="chevron-left" data-go="team"></button>
+        <h1>切换小队</h1>
+        <button class="icon-btn" data-icon="x" data-go="team"></button>
+      </div>
+      <p class="lead" style="font-size:14px;margin:0 0 12px">你可以同时加入多个小队，贡献和排名按小队分别计算。</p>
+      <input class="input" placeholder="搜索带头人或小队" />
+      <div class="section-head"><h2>我已加入的小队</h2><span>3 个</span></div>
+      <div class="card" id="joinedTeams"></div>
+      <div class="section-head"><h2>推荐加入的小队</h2><span>可继续加入</span></div>
+      <div class="card" id="suggestTeams"></div>
+      <div class="notice" style="margin-top:12px">同一产品只能由一个小队录入，详情可在规则说明中查看。</div>
+    </section>
+
+    <section id="product" class="screen">
+      <div class="back-title">
+        <button class="icon-btn" data-icon="chevron-left" data-go="team"></button>
+        <h1>氨基酸柔顺洗发水套装</h1>
+        <button class="pill" data-go="team">小凤小队</button>
+      </div>
+
+      <div class="product-hero">
+        <div class="big-product"><span class="brand-label">BOTANIST</span></div>
+        <div class="product-info">
+          <span class="status green">征集中</span>
+          <h1>氨基酸柔顺洗发水套装</h1>
+          <div class="sub">温和清洁 · 柔顺蓬松不毛躁</div>
+          <div class="inline-avatars"><span class="tiny-face"></span><span class="tiny-face"></span><span class="tiny-face"></span><span class="tiny-face"></span><span class="mini" style="margin-left:6px">236人参与</span></div>
+          <div class="mini">128人想买　42条真实反馈</div>
+          <div class="bonus-box">本产品榜奖金池<strong>¥1,000</strong></div>
+        </div>
+      </div>
+
+      <div class="card big-actions">
+        <button class="big-action" id="wantBtn"><span class="circle" data-icon="heart"></span>我想买<span>128人想买</span></button>
+        <button class="big-action green" data-go="feedback"><span class="circle" data-icon="edit"></span>写真实反馈<span>分享使用感受</span></button>
+        <button class="big-action gold" data-go="feedback"><span class="circle" data-icon="camera"></span>上传实拍<span>购物截图选填</span></button>
+      </div>
+
+      <div class="card poll">
+        <h2>你能接受的价格？ <span class="mini">（单选）</span></h2>
+        <div class="poll-options">
+          <button class="poll-option" data-price="69元内">69元内<span>68票</span></button>
+          <button class="poll-option selected" data-price="79元内">79元内<span>112票</span></button>
+          <button class="poll-option" data-price="99元内">99元内<span>39票</span></button>
+          <button class="poll-option" data-price="看直播优惠">看直播优惠<span>17票</span></button>
+        </div>
+        <div class="team-rule"><span>本产品贡献计入产品榜，也会汇总到小队总榜。</span><button class="link" data-go="rules">规则说明 〉</button></div>
+      </div>
+
+      <div class="card rank-card">
+        <div class="section-head" style="margin:0">
+          <h2>产品贡献榜 TOP5</h2>
+          <button class="link" data-go="leaderboard">查看完整榜单 〉</button>
+        </div>
+        <div class="top5">
+          <div class="ranker"><div class="avatar"></div><strong>小雨滴</strong><span>128分</span></div>
+          <div class="ranker"><div class="avatar red"></div><strong>花花</strong><span>96分</span></div>
+          <div class="ranker"><div class="avatar"></div><strong>小美</strong><span>78分</span></div>
+          <div class="ranker"><div class="avatar green"></div><strong>阳光</strong><span>56分</span></div>
+          <div class="ranker"><div class="avatar"></div><strong>暖暖</strong><span>48分</span></div>
+        </div>
+        <div class="mine-strip"><span>我的排名：第 <span style="color:var(--red)">12</span> 名</span><span>我的贡献：<span style="color:var(--red)">36</span> 分 〉</span></div>
+      </div>
+
+      <div class="card form-card">
+        <div class="section-head" style="margin:0 0 8px">
+          <h2>提交真实反馈</h2>
+          <button class="link" data-go="certificate">完成可领证书</button>
+        </div>
+        <button class="form-row" data-go="feedback"><span>用了多久 <span class="req">*</span></span><span class="hint">请选择使用时长 〉</span></button>
+        <button class="form-row" data-go="feedback"><span>喜欢哪里 <span class="req">*</span></span><span class="hint">说说优点 〉</span></button>
+        <button class="form-row" data-go="feedback"><span>不满意哪里</span><span class="hint">可改进的地方 〉</span></button>
+        <button class="form-row" data-go="feedback"><span>购物截图（选填）</span><span class="hint">去上传</span></button>
+      </div>
+    </section>
+
+    <section id="leaderboard" class="screen">
+      <div class="back-title">
+        <button class="icon-btn" data-icon="chevron-left" data-go="team"></button>
+        <h1>小凤小队榜单</h1>
+        <button class="pill" data-go="switch">小凤小队 ▼</button>
+      </div>
+      <div class="card leaderboard-summary">
+        <div class="stats" style="margin:0;border-top:0;padding-top:0">
+          <div class="stat"><div class="label">本月总奖金</div><div class="num red">¥8,000</div></div>
+          <div class="stat"><div class="label">榜单结构</div><div class="num" style="font-size:16px">10+1</div></div>
+          <div class="stat"><div class="label">我的贡献</div><div class="num">128</div></div>
+          <div class="stat"><div class="label">总排名</div><div class="num">12</div></div>
+        </div>
+        <div class="segment">
+          <button class="active">小队总榜</button>
+          <button data-toast="下方已展示产品榜入口">产品榜</button>
+        </div>
+        <div class="podium">
+          <div class="place"><div class="avatar"></div><strong>花花</strong><div class="mini">286分</div></div>
+          <div class="place first"><div class="avatar red"></div><strong>小雨滴</strong><div class="mini">328分</div></div>
+          <div class="place"><div class="avatar green"></div><strong>小美</strong><div class="mini">245分</div></div>
+        </div>
+        <div id="rankRows"></div>
+        <div class="mine-strip" style="margin-top:10px"><span>我的排名 第12名</span><span>128分</span><button class="link" data-go="feedback">去提升</button></div>
+      </div>
+      <div class="card">
+        <div class="section-head" style="margin:0;padding:14px 12px 0"><h2>产品榜入口</h2><span>10个活动产品</span></div>
+        <div class="rows" id="productRankLinks"></div>
+      </div>
+    </section>
+
+    <section id="products" class="screen">
+      <div class="back-title">
+        <button class="icon-btn" data-icon="chevron-left" data-go="team"></button>
+        <h1>活动产品</h1>
+        <button class="pill" data-go="switch">小凤小队 ▼</button>
+      </div>
+      <div class="card leaderboard-summary">
+        <div class="stats" style="margin:0;border-top:0;padding-top:0">
+          <div class="stat"><div class="label">本月活动</div><div class="num">8/10</div></div>
+          <div class="stat"><div class="label">产品榜</div><div class="num">8</div></div>
+          <div class="stat"><div class="label">总参与</div><div class="num">557</div></div>
+          <div class="stat"><div class="label">我的贡献</div><div class="num red">128</div></div>
+        </div>
+        <div class="segment">
+          <button class="active">全部</button>
+          <button data-toast="已筛选直播预告产品">直播预告</button>
+        </div>
+        <div class="notice">队长每月最多选择 10 个活动产品；每个产品都有自己的产品榜。</div>
+      </div>
+      <div class="card">
+        <div class="section-head" style="margin:0;padding:14px 12px 0">
+          <h2>小凤小队活动产品</h2>
+          <button class="link" data-go="recommend">推荐产品 〉</button>
+        </div>
+        <div class="rows" id="allProducts"></div>
+      </div>
+    </section>
+
+    <section id="recommend" class="screen">
+      <div class="back-title">
+        <button class="icon-btn" data-icon="chevron-left" data-go="team"></button>
+        <h1>推荐产品</h1>
+        <button class="pill">小凤小队</button>
+      </div>
+      <div class="notice">推荐你正在用或觉得值得的小物，队长确认后可进入产品库。</div>
+      <div class="card form-card" style="margin-top:12px">
+        <div class="team-rule" style="margin:0 0 12px"><span>小凤小队 本月活动产品 8/10</span><span>产品库 36个</span></div>
+        <div class="field"><label>产品名称 *</label><input class="input" placeholder="请输入产品名称" /></div>
+        <div class="field"><label>产品品类 *</label><select class="input"><option>洗护清洁</option><option>护肤美妆</option><option>家居日用</option></select></div>
+        <div class="field"><label>产品图片</label><button class="input" style="text-align:left;color:#9b8379" data-toast="已模拟打开图片上传">上传产品图片</button></div>
+        <div class="field"><label>购买渠道</label><input class="input" placeholder="例如直播间、旗舰店、超市" /></div>
+        <div class="field"><label>参考价格</label><input class="input" placeholder="例如 79 元" /></div>
+        <div class="field"><label>推荐理由 *</label><textarea class="textarea" placeholder="为什么想推荐给小队？"></textarea></div>
+        <div class="field"><label>你和这个产品的关系</label><div class="chip-row"><button class="chip active">我用过</button><button class="chip">想买</button><button class="chip">朋友推荐</button></div></div>
+        <div class="notice">提交前会自动检查是否已被其他小队录入。</div>
+      </div>
+      <div class="sticky-cta"><button class="primary-btn" data-toast="已提交给队长确认">提交给队长确认</button></div>
+    </section>
+
+    <section id="feedback" class="screen">
+      <div class="back-title">
+        <button class="icon-btn" data-icon="chevron-left" data-go="product"></button>
+        <h1>写真实反馈</h1>
+        <span></span>
+      </div>
+      <div class="card switch-panel">
+        <div class="thumb"><span class="label">BOTANIST</span></div>
+        <div>
+          <strong>氨基酸柔顺洗发水套装</strong>
+          <div class="mini">小凤小队 · 本产品榜奖金池 ¥1,000</div>
+          <div class="mini" style="color:var(--red);margin-top:5px">完成后 +20贡献，可推进证书</div>
+        </div>
+      </div>
+      <div class="card form-card">
+        <div class="field"><label>用了多久 *</label><div class="chip-row"><button class="chip">1周内</button><button class="chip active">1个月</button><button class="chip">3个月</button><button class="chip">半年以上</button></div></div>
+        <div class="field"><label>喜欢哪里 *</label><textarea class="textarea" placeholder="说说最满意的地方"></textarea></div>
+        <div class="field"><label>不满意哪里</label><textarea class="textarea" placeholder="有没有可以改进的地方"></textarea></div>
+        <div class="field"><label>会推荐给朋友吗 *</label><div class="chip-row"><button class="chip active">会</button><button class="chip">不确定</button><button class="chip">不会</button></div></div>
+        <div class="field"><label>产品实拍</label><button class="input" style="text-align:left;color:#9b8379" data-toast="已模拟上传产品实拍">上传正在使用的产品照片 +10贡献</button></div>
+        <div class="field"><label>购物截图（选填）</label><button class="input" style="text-align:left;color:#9b8379" data-toast="已模拟上传购物截图">上传后更容易通过认证 +10贡献</button></div>
+        <div class="notice">购物截图可遮挡姓名、手机号、地址。</div>
+      </div>
+      <div class="card cert-progress">
+        <div class="medal" data-icon="certificate"></div>
+        <div><strong>真实体验官证书 2/3</strong><div class="progress-bar"><span style="width:66%"></span></div></div>
+        <button class="link" data-go="certificate">查看</button>
+      </div>
+      <div class="sticky-cta"><button class="primary-btn" data-toast="真实反馈已提交，贡献值已更新">提交真实反馈</button></div>
+    </section>
+
+    <section id="souvenir" class="screen">
+      <div class="back-title">
+        <button class="icon-btn" data-icon="chevron-left" data-go="mine"></button>
+        <h1>领取小队纪念品</h1>
+        <span></span>
+      </div>
+      <div class="card souvenir" style="grid-template-columns:1fr;min-height:230px">
+        <div class="gift-art" style="height:140px"><div class="tote"></div><div class="mug"></div></div>
+        <div class="souvenir-copy">
+          <div class="eyebrow">小凤小队 · 限量30份</div>
+          <h2>小凤暖心纪念杯</h2>
+          <p>你已满足领取条件，剩余名额 12 份。</p>
+        </div>
+      </div>
+      <div class="card form-card">
+        <h2 style="font-size:19px;margin-bottom:10px">领取条件</h2>
+        <div class="form-row"><span>提交真实反馈</span><span style="color:var(--green);font-weight:900">已完成</span></div>
+        <div class="form-row"><span>上传产品实拍</span><span style="color:var(--green);font-weight:900">已完成</span></div>
+        <div class="form-row"><span>队长审核</span><span style="color:var(--green);font-weight:900">已通过</span></div>
+      </div>
+      <div class="card form-card">
+        <div class="field"><label>收件人</label><input class="input" placeholder="请输入姓名" /></div>
+        <div class="field"><label>手机号</label><input class="input" placeholder="请输入手机号" /></div>
+        <div class="field"><label>收货地址</label><textarea class="textarea" placeholder="请输入详细地址"></textarea></div>
+      </div>
+      <div class="sticky-cta"><button class="primary-btn" data-toast="领取申请已提交">提交领取申请</button></div>
+    </section>
+
+    <section id="certificate" class="screen">
+      <div class="back-title">
+        <button class="icon-btn" data-icon="chevron-left" data-go="mine"></button>
+        <h1>荣誉证书</h1>
+        <span></span>
+      </div>
+      <div class="card" style="padding:20px;text-align:center;background:linear-gradient(135deg,#fff9ea,#fff)">
+        <div class="medal" data-icon="certificate" style="width:64px;height:64px;margin:0 auto 14px"></div>
+        <h1 style="font-size:27px">真实体验官证书</h1>
+        <p class="lead" style="font-size:15px">小美 · 小凤小队</p>
+        <div class="notice" style="margin:16px 0">感谢你认真分享真实使用体验，队长已为你颁发专属证书。</div>
+        <div class="form-row"><span>提交真实反馈</span><span style="color:var(--green);font-weight:900">已完成</span></div>
+        <div class="form-row"><span>上传产品实拍</span><span style="color:var(--green);font-weight:900">已完成</span></div>
+        <div class="form-row"><span>队长认可</span><span style="color:var(--green);font-weight:900">已完成</span></div>
+      </div>
+      <div class="action-row" style="grid-template-columns:1fr 1fr">
+        <button class="primary-btn" data-toast="已保存证书图">保存证书图</button>
+        <button class="outline-btn" data-toast="已复制分享链接">分享给朋友</button>
+      </div>
+      <div class="card form-card">
+        <h2 style="font-size:19px;margin-bottom:10px">下一级证书</h2>
+        <div class="team-rule" style="margin:0 0 8px"><strong>认证真实体验官</strong><span>1/3</span></div>
+        <div class="progress-bar"><span style="width:33%"></span></div>
+        <p class="mini" style="margin-top:8px">上传购物截图、再完成2条反馈可解锁。</p>
+      </div>
+    </section>
+
+    <section id="mine" class="screen">
+      <div class="topbar">
+        <div>
+          <h1>我的小队身份</h1>
+          <p class="brand-sub" style="font-size:14px;margin-top:8px">一起选好物，一起被看见</p>
+        </div>
+        <div style="display:flex;gap:8px"><button class="icon-btn" data-icon="bell" data-toast="暂无新通知"></button><button class="icon-btn" data-icon="settings" data-go="rules"></button></div>
+      </div>
+      <div class="card profile-card">
+        <div class="profile-top">
+          <div class="avatar"></div>
+          <div>
+            <h2>小美 <span class="verify">已认证</span></h2>
+            <p class="mini" style="font-size:14px">认真生活，热爱分享好物</p>
+          </div>
+          <button class="pill" data-go="profileEdit">个人资料 〉</button>
+        </div>
+        <div class="profile-stats">
+          <div>已加入小队<strong>3</strong></div>
+          <div>本月总贡献<strong>286</strong></div>
+          <div>获得证书<strong>2</strong></div>
+          <div>待领纪念品<strong>1</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-head" style="margin:0;padding:14px 12px 0"><h2>我加入的小队</h2><button class="link" data-go="switch">全部小队 〉</button></div>
+        <div id="myTeams"></div>
+      </div>
+      <div class="card souvenir" style="margin-top:14px">
+        <div class="souvenir-copy">
+          <div class="eyebrow">待领取的小队纪念品</div>
+          <h2>小凤暖心纪念杯</h2>
+          <p>完成条件，可申请领取。</p>
+          <button class="primary-btn" data-go="souvenir">申请领取</button>
+        </div>
+        <div class="gift-art"><div class="mug"></div></div>
+      </div>
+      <div class="card form-card">
+        <div class="section-head" style="margin:0 0 12px"><h2>我的荣誉证书</h2><button class="link" data-go="certificate">全部证书 〉</button></div>
+        <div class="cert-strip">
+          <button class="certificate" data-go="certificate"><strong>真实体验官</strong><br><span class="mini">小凤小队</span></button>
+          <button class="certificate" data-go="certificate"><strong>认证真实体验官</strong><br><span class="mini">娜姐小队</span></button>
+          <button class="certificate locked" data-go="certificate"><strong>小队贡献之星</strong><br><span class="mini">达成条件后解锁</span></button>
+        </div>
+      </div>
+      <div class="card form-card">
+        <div class="section-head" style="margin:0 0 10px"><h2>本月待完成</h2><span>完成可获得贡献值</span></div>
+        <div class="task"><div class="value-icon" data-icon="edit" style="margin:0"></div><div><strong>写1条真实反馈</strong><div class="mini">分享你的使用感受和真实体验</div></div><button class="outline-btn" data-go="feedback">去完成</button></div>
+        <div class="task"><div class="value-icon" data-icon="camera" style="margin:0"></div><div><strong>上传产品实拍</strong><div class="mini">拍下你正在使用的产品照片</div></div><button class="outline-btn" data-go="feedback">去完成</button></div>
+        <div class="task"><div class="value-icon" data-icon="receipt" style="margin:0"></div><div><strong>购物截图（选填）</strong><div class="mini">帮助队长确认真实使用</div></div><button class="outline-btn" data-go="feedback">去上传</button></div>
+      </div>
+    </section>
+
+    <section id="rules" class="screen">
+      <div class="back-title">
+        <button class="icon-btn" data-icon="chevron-left" data-go="home"></button>
+        <h1>规则说明</h1>
+        <span></span>
+      </div>
+      <div class="card form-card">
+        <h2 style="font-size:20px;margin-bottom:10px">小队参与规则</h2>
+        <div class="form-row"><span>1. 可以加入多个小队</span></div>
+        <div class="form-row"><span>2. 同一产品只能由一个小队录入</span></div>
+        <div class="form-row"><span>3. 每队每月最多选择10个活动产品</span></div>
+        <div class="form-row"><span>4. 每个活动产品都有产品榜</span></div>
+        <div class="form-row"><span>5. 10个产品榜 + 1个小队总榜 = 本月小队总奖金</span></div>
+        <div class="form-row"><span>6. 真实反馈可解锁证书和纪念品</span></div>
+      </div>
+      <div class="card form-card">
+        <h2 style="font-size:20px;margin-bottom:10px">贡献怎么来</h2>
+        <div class="form-row"><span>我想买</span><strong>+2</strong></div>
+        <div class="form-row"><span>写真实反馈</span><strong>+20</strong></div>
+        <div class="form-row"><span>上传产品实拍</span><strong>+10</strong></div>
+        <div class="form-row"><span>购物截图（选填）</span><strong>+10</strong></div>
+      </div>
+      <div class="notice">购物截图可遮挡隐私信息，主要用于帮助队长确认真实使用。</div>
+    </section>
+
+    <section id="profileEdit" class="screen">
+      <div class="back-title">
+        <button class="icon-btn" data-icon="chevron-left" data-go="mine"></button>
+        <h1>个人资料</h1>
+        <span></span>
+      </div>
+      <div class="card auth-card">
+        <div class="avatar-picker">
+          <div class="avatar"></div>
+          <button class="upload-avatar" data-toast="已模拟更换头像">更换头像</button>
+        </div>
+        <div class="field">
+          <label>昵称</label>
+          <input class="input" value="小美" />
+        </div>
+        <div class="field">
+          <label>个人介绍</label>
+          <textarea class="textarea" style="min-height:82px">认真生活，热爱分享好物</textarea>
+        </div>
+        <div class="field">
+          <label>手机号</label>
+          <div class="code-row">
+            <input class="input" value="138****0000" disabled />
+            <button class="outline-btn" data-go="login">换绑</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>认证状态</label>
+          <div class="notice">已认证：直播间购买用户。可继续补充购物截图，提高证书认证通过率。</div>
+        </div>
+        <div class="field">
+          <label>关注品类</label>
+          <div class="chip-row">
+            <button class="chip active">护肤美妆</button>
+            <button class="chip active">家居日用</button>
+            <button class="chip">洗护清洁</button>
+            <button class="chip">健康滋补</button>
+          </div>
+        </div>
+        <button class="primary-btn" style="width:100%" data-go="mine" data-toast="个人资料已保存">保存资料</button>
+      </div>
+    </section>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-nav="home"><span class="nav-ico" data-icon="home"></span>首页</button>
+      <button class="nav-item" data-nav="team"><span class="nav-ico" data-icon="users"></span>小队</button>
+      <button class="nav-item" data-nav="product"><span class="nav-ico" data-icon="bag"></span>产品</button>
+      <button class="nav-item" data-nav="mine"><span class="nav-ico" data-icon="user"></span>我的</button>
+    </nav>
+  </main>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const iconPaths = {
+      bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+      info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+      home: '<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+      share: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',
+      gift: '<path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5A2.5 2.5 0 1 1 12 4.5"/><path d="M12 7h4.5A2.5 2.5 0 1 0 12 4.5"/>',
+      'shield-check': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-5"/>',
+      certificate: '<circle cx="12" cy="8" r="5"/><path d="M8.5 12.5 7 22l5-3 5 3-1.5-9.5"/><path d="m9.5 8 1.6 1.6L15 6"/>',
+      plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+      edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+      'bar-chart': '<path d="M4 19V9"/><path d="M12 19V5"/><path d="M20 19v-8"/>',
+      heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8"/>',
+      camera: '<path d="M14.5 4 16 7h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h4l1.5-3Z"/><circle cx="12" cy="13" r="3"/>',
+      'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+      x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+      settings: '<path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1A2 2 0 1 1 7.1 4l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1A2 2 0 1 1 19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6 1h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 1Z"/>',
+      users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+      bag: '<path d="M6 8h12l1 13H5L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+      user: '<path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/>',
+      receipt: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2Z"/><path d="M9 7h6"/><path d="M9 11h6"/><path d="M9 15h4"/>',
+      check: '<path d="m20 6-11 11-5-5"/>',
+      crown: '<path d="m2 7 5 5 5-9 5 9 5-5-2 12H4Z"/><path d="M4 19h16"/>'
+    };
+
+    function icon(name) {
+      return `<svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">${iconPaths[name] || iconPaths.info}</svg>`;
+    }
+
+    function enhanceIcons(root = document) {
+      root.querySelectorAll("[data-icon]").forEach((el) => {
+        if (el.dataset.iconReady) return;
+        const badge = el.querySelector(".badge-dot");
+        const iconOnly = el.classList.contains("icon-btn") || el.classList.contains("value-icon") || el.classList.contains("action-icon") || el.classList.contains("circle") || el.classList.contains("medal") || el.classList.contains("nav-ico");
+        if (iconOnly) {
+          el.innerHTML = icon(el.dataset.icon) + (badge ? badge.outerHTML : "");
+        } else {
+          el.insertAdjacentHTML("afterbegin", icon(el.dataset.icon));
+        }
+        el.dataset.iconReady = "true";
+      });
+    }
+
+    const teams = [
+      ["小凤小队", "¥5,000", "128人活跃", "6/10", "red"],
+      ["金哥小队", "¥4,500", "96人活跃", "5/10", "male"],
+      ["娜姐小队", "¥4,200", "142人活跃", "7/10", ""],
+      ["胖阿姨小队", "¥3,800", "110人活跃", "6/10", "green"],
+      ["周阿姨小队", "¥3,600", "85人活跃", "5/10", ""],
+      ["红姐小队", "¥3,500", "98人活跃", "6/10", "red"],
+      ["徐红小队", "¥3,300", "76人活跃", "4/10", "red"],
+      ["冷眉小队", "¥3,200", "64人活跃", "5/10", ""]
+    ];
+
+    const products = [
+      ["氨基酸柔顺洗发水套装", "¥1,000", "236人参与", "征集中", "green", ""],
+      ["养生壶 1.5L", "¥800", "189人参与", "价格投票中", "orange", "kettle"],
+      ["保湿修护面霜", "¥600", "132人参与", "直播预告 6月28日 20:00", "red", "cream"]
+    ];
+
+    const screens = Array.from(document.querySelectorAll(".screen"));
+    const navs = Array.from(document.querySelectorAll(".nav-item"));
+    const toast = document.getElementById("toast");
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function go(id) {
+      screens.forEach(s => s.classList.toggle("active", s.id === id));
+      const authScreens = ["login", "profileSetup", "identitySetup"];
+      document.querySelector(".bottom-nav").classList.toggle("hidden", authScreens.includes(id));
+      navs.forEach(n => n.classList.toggle("active", n.dataset.nav === id || (id === "leaderboard" && n.dataset.nav === "team") || (id === "products" && n.dataset.nav === "product") || (id === "profileEdit" && n.dataset.nav === "mine") || (["recommend","feedback","souvenir","certificate","rules","switch"].includes(id) && n.dataset.nav === "team")));
+      enhanceIcons();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.addEventListener("click", (e) => {
+      const goBtn = e.target.closest("[data-go]");
+      if (goBtn) go(goBtn.dataset.go);
+      const navBtn = e.target.closest("[data-nav]");
+      if (navBtn) go(navBtn.dataset.nav);
+      const toastBtn = e.target.closest("[data-toast]");
+      if (toastBtn) showToast(toastBtn.dataset.toast);
+    });
+
+    function teamCard(team, joined = false) {
+      const [name, amount, active, count, style] = team;
+      return `
+        <div class="card team-card">
+          <div class="avatar ${style}"></div>
+          <div>
+            <div class="team-name">${name}<span class="captain">队长</span></div>
+            <div class="mini">本月奖励池</div>
+            <div class="amount">${amount}</div>
+          </div>
+          <div class="mini" style="grid-column:1 / 3">${active}<br>${count} 本月活动</div>
+          <button class="join-btn" data-go="team">${joined ? "进入小队" : "加入小队"}</button>
+        </div>
+      `;
+    }
+
+    document.getElementById("teamGrid").innerHTML = teams.map(t => teamCard(t)).join("");
+
+    function productRow(p) {
+      const [name, bonus, people, status, statusStyle, thumb] = p;
+      return `
+        <div class="row">
+          <div class="thumb ${thumb}"><span class="label">BOTANIST</span></div>
+          <div>
+            <div class="row-title">${name}</div>
+            <div class="row-meta">产品榜奖金池 <span style="color:var(--red);font-weight:900">${bonus}</span><br>${people}</div>
+          </div>
+          <div class="row-actions">
+            <span class="status ${statusStyle}">${status}</span>
+            <button class="small-red" data-go="product">参与</button>
+            <button class="small-ghost" data-go="leaderboard">看榜</button>
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById("teamProducts").innerHTML = products.map(productRow).join("");
+    document.getElementById("allProducts").innerHTML = products.concat(products, products.slice(0,2)).map(productRow).join("");
+    document.getElementById("productRankLinks").innerHTML = products.concat(products.slice(0,2)).map(productRow).join("");
+
+    function switchRow(team, joined) {
+      const [name, amount, active, count, style] = team;
+      return `
+        <div class="my-team">
+          <div class="avatar ${style}"></div>
+          <div>
+            <strong>${name}</strong>
+            <div class="mini">${amount} · ${active} · ${count}</div>
+          </div>
+          <button class="${joined ? "small-red" : "small-ghost"}" data-go="team">${joined ? "切换进入" : "加入小队"}</button>
+        </div>
+      `;
+    }
+
+    document.getElementById("joinedTeams").innerHTML = teams.slice(0,3).map(t => switchRow(t, true)).join("");
+    document.getElementById("suggestTeams").innerHTML = teams.slice(3,6).map(t => switchRow(t, false)).join("");
+
+    const rankNames = ["阳光", "暖暖", "米粒", "阿兰", "清清", "小叶"];
+    document.getElementById("rankRows").innerHTML = rankNames.map((n, i) => `
+      <div class="list-row">
+        <strong>${i + 4}</strong>
+        <div class="avatar ${i % 2 ? "red" : ""}"></div>
+        <div><strong>${n}</strong><div class="mini">真实体验官</div></div>
+        <div class="score">${180 - i * 13}分</div>
+      </div>
+    `).join("");
+
+    function myTeamRow(team, index) {
+      const [name, amount, active, count, style] = team;
+      const contributions = [128, 86, 72][index];
+      const ranks = [12, 18, 25][index];
+      return `
+        <div class="my-team">
+          <div class="avatar ${style}"></div>
+          <div>
+            <strong>${name}<span class="captain">队长</span></strong>
+            <div class="mini">${active}</div>
+            <div class="my-metrics">
+              <span>本月总奖金<strong>${amount}</strong></span>
+              <span>我的贡献<strong>${contributions}</strong></span>
+              <span>我的排名<strong>${ranks}</strong></span>
+              <span>活动产品<strong>${count}</strong></span>
+            </div>
+          </div>
+          <button class="small-red" data-go="team">进入</button>
+        </div>
+      `;
+    }
+
+    document.getElementById("myTeams").innerHTML = teams.slice(0,3).map(myTeamRow).join("");
+
+    document.querySelectorAll(".poll-option").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".poll-option").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        showToast(`已选择：${btn.dataset.price}`);
+      });
+    });
+
+    document.getElementById("wantBtn").addEventListener("click", () => {
+      document.getElementById("wantBtn").innerHTML = '<span class="circle" data-icon="check"></span>已想买<span>129人想买</span>';
+      enhanceIcons(document.getElementById("wantBtn"));
+      showToast("已计入本产品贡献");
+    });
+    enhanceIcons();
+  </script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>产品库 - 看中小队</title>
+  <style>
+    *{box-sizing:border-box;min-width:0}html,body{margin:0;overflow-x:hidden;background:#fff8f3;color:#2c130f;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}
+    .phone{width:100%;max-width:853px;margin:0 auto;min-height:100vh;padding:38px 30px 14px;background:linear-gradient(180deg,#fffaf7 0,#fff 72%,#fff7ef 100%)}
+    .top{height:58px;position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:14px}.back{position:absolute;left:0;width:52px;height:52px;border:0;background:transparent;padding:4px}.back img{width:100%;height:100%}.title{font-size:34px;font-weight:950}.team-pill{position:absolute;right:0;height:56px;border:1px solid #f5bda9;border-radius:30px;background:#fff8f4;color:#a83822;font-size:25px;font-weight:700;display:flex;align-items:center;gap:6px;padding:0 10px 0 22px}.team-pill .avatar{width:55px;height:55px;border-radius:50%;object-fit:cover;border:2px solid #f1b690}.team-pill img.icon{width:26px}
+    .stats{height:194px;margin-top:29px;border:1px solid #efd7c8;border-radius:19px;background:rgba(255,255,255,.95);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;box-shadow:0 10px 24px rgba(93,43,18,.04)}.stat{height:118px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;border-right:1px solid #eaded7}.stat:last-child{border-right:0}.stat img{width:54px;height:54px;margin-bottom:12px}.stat label{font-size:24px}.stat b{margin-top:8px;font-size:34px}.stat b.red{color:#ff3d39}.stat b small{font-size:21px;font-weight:500;color:#2c130f}
+    .search{height:64px;margin:22px 0;border:1px solid #ddd7d3;border-radius:28px;background:#fff;display:flex;align-items:center;padding:0 22px;gap:12px}.search img{width:32px;height:32px}.search input{border:0;outline:0;font-size:24px;flex:1;color:#2c130f}.search input::placeholder{color:#aaa}
+    .tabs{display:flex;align-items:center;gap:21px;margin-bottom:20px}.tab{height:48px;min-width:125px;border:0;border-radius:25px;background:#f6f0ec;color:#2c130f;font-size:21px;padding:0 27px}.tab.active{background:linear-gradient(90deg,#ff5954,#f62a2a);color:#fff}.filter{margin-left:auto;height:48px;border:1px solid #ead2c1;border-radius:25px;background:#fffdfb;color:#74402b;font-size:21px;display:flex;align-items:center;gap:8px;padding:0 23px}.filter img{width:24px}
+    .product-list{display:flex;flex-direction:column;gap:10px}.product-card{min-height:177px;border:1px solid #eee4dd;border-radius:17px;background:#fff;box-shadow:0 8px 20px rgba(81,42,18,.04);display:grid;grid-template-columns:171px 1fr 274px;gap:26px;align-items:center;padding:14px 18px 14px 17px}.thumb{width:171px;height:156px;border-radius:10px;object-fit:cover}.product-info h3{font-size:27px;line-height:1.25;margin:0 0 24px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{display:flex;align-items:center;gap:20px;color:#777;font-size:18px;margin-bottom:22px}.meta span{display:flex;align-items:center;gap:5px;white-space:nowrap}.meta img{width:21px;height:21px}.meta span:first-child{color:#9d542c}.meta.bottom{margin-bottom:0;color:#565656}
+    .actions{height:100%;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:28px}.status{min-width:96px;height:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-size:21px;padding:0 14px;white-space:nowrap}.green{background:#e6f7e7;color:#24922f}.orange{background:#fff1df;color:#ef8419}.blue{background:#eaf1ff;color:#3178ee}.purple{background:#efe4ff;color:#8152df}.actions>div{display:flex;gap:9px;align-items:center;flex-wrap:nowrap}.outline{height:48px;min-width:66px;border:1px solid #dcd5d1;border-radius:14px;background:#fff;color:#2c130f;font-size:21px;padding:0 14px;white-space:nowrap;word-break:keep-all;display:inline-flex;align-items:center;justify-content:center;line-height:1;flex:0 0 auto}.outline.red{min-width:104px}.outline.red,.outline.danger{border-color:#ffb3ad;color:#fb3d38}.outline.disabled{border-color:#eee;background:#f4f2f1;color:#b8b3b0}
+    .rule{height:49px;margin:15px 0 9px;border-radius:19px;background:#fff4e8;color:#9b4b22;display:flex;align-items:center;padding:0 22px;gap:12px;font-size:21px}.rule img{width:31px;height:31px}.rule b{font-weight:500;flex:1}.rule a{color:#874116;text-decoration:none;white-space:nowrap}
+    .add{position:sticky;bottom:12px;width:100%;height:57px;border:0;border-radius:30px;background:linear-gradient(90deg,#ff4f49,#f52627);color:#fff;font-size:28px;font-weight:850;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 12px 24px rgba(242,48,43,.2)}.add img{width:30px;height:30px}.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(120%);opacity:0;pointer-events:none;background:rgba(45,18,13,.88);color:#fff;padding:12px 20px;border-radius:28px;font-size:16px;transition:.24s}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    @media(max-width:560px){.phone{padding:22px 16px 14px}.top{height:48px}.title{font-size:27px}.back{width:42px;height:42px}.team-pill{height:42px;font-size:16px;padding:0 7px 0 12px}.team-pill .avatar{width:40px;height:40px}.stats{height:auto;grid-template-columns:repeat(2,1fr);padding:14px 0}.stat{height:104px}.stat:nth-child(2){border-right:0}.stat img{width:45px;height:45px}.stat label{font-size:19px}.stat b{font-size:28px}.search{height:54px}.search input{font-size:20px}.tabs{gap:10px;overflow-x:auto;padding-bottom:4px}.tab{min-width:88px;height:42px;font-size:18px;padding:0 16px}.filter{min-width:88px;height:42px;font-size:18px;padding:0 14px}.product-card{grid-template-columns:112px 1fr;gap:14px;padding:12px;align-items:start}.thumb{width:112px;height:112px}.product-info h3{font-size:21px;margin-bottom:10px}.meta{font-size:14px;gap:10px;margin-bottom:8px;flex-wrap:wrap}.meta img{width:18px;height:18px}.actions{grid-column:1/3;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}.actions>div{gap:8px}.status{height:32px;font-size:16px;min-width:80px}.outline{height:38px;min-width:56px;font-size:16px;padding:0 10px}.rule{font-size:16px;height:auto;min-height:46px;padding:8px 12px}.add{height:52px;font-size:22px}}
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <header class="top">
+      <button class="back" data-link="captain-dashboard.html" aria-label="返回"><img src="product-library-assets/icons/back.svg" alt=""></button>
+      <div class="title">产品库</div>
+      <button class="team-pill" data-link="switch-team.html">小凤小队 <img class="icon" src="product-library-assets/icons/down.svg" alt=""><img class="avatar" src="product-library-assets/images/team-avatar.png" alt=""></button>
+    </header>
+    <section class="stats">
+      <div class="stat"><img src="product-library-assets/icons/stat-lib.svg" alt=""><label>产品库</label><b class="red">36 <small>个</small></b></div>
+      <div class="stat"><img src="product-library-assets/icons/stat-star.svg" alt=""><label>本月活动</label><b>8<small>/10</small></b></div>
+      <div class="stat"><img src="product-library-assets/icons/stat-person.svg" alt=""><label>成员推荐</label><b>12 <small>个</small></b></div>
+      <div class="stat"><img src="product-library-assets/icons/stat-lock.svg" alt=""><label>已被占用</label><b>3 <small>个</small></b></div>
+    </section>
+    <label class="search"><img src="product-library-assets/icons/search.svg" alt=""><input placeholder="搜索产品名称"></label>
+    <div class="tabs">
+      <button class="tab active" data-filter="all">全部</button><button class="tab" data-filter="month">本月活动</button><button class="tab" data-filter="pending">待确认</button><button class="tab" data-filter="used">已被占用</button>
+      <button class="filter" data-action="filter"><img src="product-library-assets/icons/filter.svg" alt="">筛选</button>
+    </div>
+    <section class="product-list">
+      
+      <article class="product-card">
+        <img class="thumb" src="product-library-assets/images/product-shampoo.png" alt="">
+        <div class="product-info">
+          <h3>氨基酸柔顺洗发水套装</h3>
+          <div class="meta"><span><img src="product-library-assets/icons/person.svg" alt="">队长录入</span><span>2024.05.18</span></div>
+          <div class="meta bottom"><span><img src="product-library-assets/icons/heart.svg" alt="">想买 128 人</span><span><img src="product-library-assets/icons/chat.svg" alt="">反馈 42 条</span></div>
+        </div>
+        <div class="actions">
+          <span class="status green">已入库</span>
+          <div><button class="outline red" data-action="set">设为活动</button><button class="outline" data-link="product.html">查看</button><button class="outline danger" data-action="remove">移除</button></div>
+        </div>
+      </article>
+
+      <article class="product-card">
+        <img class="thumb" src="product-library-assets/images/product-kettle.png" alt="">
+        <div class="product-info">
+          <h3>养生壶 1.5L</h3>
+          <div class="meta"><span><img src="product-library-assets/icons/person.svg" alt="">成员推荐 · 小美</span><span>2024.05.17</span></div>
+          <div class="meta bottom"><span><img src="product-library-assets/icons/heart.svg" alt="">想买 96 人</span><span><img src="product-library-assets/icons/chat.svg" alt="">反馈 28 条</span></div>
+        </div>
+        <div class="actions">
+          <span class="status orange">本月活动</span>
+          <div><button class="outline" data-link="product.html">查看</button><button class="outline danger" data-action="remove">移除</button></div>
+        </div>
+      </article>
+
+      <article class="product-card">
+        <img class="thumb" src="product-library-assets/images/product-cream.png" alt="">
+        <div class="product-info">
+          <h3>保湿修护面霜</h3>
+          <div class="meta"><span><img src="product-library-assets/icons/person.svg" alt="">成员推荐 · 阳光</span><span>2024.05.16</span></div>
+          <div class="meta bottom"><span><img src="product-library-assets/icons/heart.svg" alt="">想买 82 人</span><span><img src="product-library-assets/icons/chat.svg" alt="">反馈 31 条</span></div>
+        </div>
+        <div class="actions">
+          <span class="status orange">本月活动</span>
+          <div><button class="outline" data-link="product.html">查看</button><button class="outline danger" data-action="remove">移除</button></div>
+        </div>
+      </article>
+
+      <article class="product-card">
+        <img class="thumb" src="product-library-assets/images/product-handcream.png" alt="">
+        <div class="product-info">
+          <h3>护手霜礼盒（4支装）</h3>
+          <div class="meta"><span><img src="product-library-assets/icons/person.svg" alt="">队长录入</span><span>2024.05.15</span></div>
+          <div class="meta bottom"><span><img src="product-library-assets/icons/heart.svg" alt="">想买 64 人</span><span><img src="product-library-assets/icons/chat.svg" alt="">反馈 18 条</span></div>
+        </div>
+        <div class="actions">
+          <span class="status blue">待确认</span>
+          <div><button class="outline red" data-action="set">设为活动</button><button class="outline" data-link="product.html">查看</button><button class="outline danger" data-action="remove">移除</button></div>
+        </div>
+      </article>
+
+      <article class="product-card">
+        <img class="thumb" src="product-library-assets/images/product-bags.png" alt="">
+        <div class="product-info">
+          <h3>收纳袋套装（3件套）</h3>
+          <div class="meta"><span><img src="product-library-assets/icons/person.svg" alt="">成员推荐 · 婷婷</span><span>2024.05.14</span></div>
+          <div class="meta bottom"><span><img src="product-library-assets/icons/heart.svg" alt="">想买 45 人</span><span><img src="product-library-assets/icons/chat.svg" alt="">反馈 12 条</span></div>
+        </div>
+        <div class="actions">
+          <span class="status purple">已被其他小队录入</span>
+          <div><button class="outline" data-link="product.html">查看</button><button class="outline disabled">移除</button></div>
+        </div>
+      </article>
+
+      <article class="product-card">
+        <img class="thumb" src="product-library-assets/images/product-eye.png" alt="">
+        <div class="product-info">
+          <h3>眼部按摩仪</h3>
+          <div class="meta"><span><img src="product-library-assets/icons/person.svg" alt="">成员推荐 · 果果</span><span>2024.05.13</span></div>
+          <div class="meta bottom"><span><img src="product-library-assets/icons/heart.svg" alt="">想买 38 人</span><span><img src="product-library-assets/icons/chat.svg" alt="">反馈 9 条</span></div>
+        </div>
+        <div class="actions">
+          <span class="status blue">待确认</span>
+          <div><button class="outline red" data-action="set">设为活动</button><button class="outline" data-link="product.html">查看</button><button class="outline danger" data-action="remove">移除</button></div>
+        </div>
+      </article>
+
+      <article class="product-card">
+        <img class="thumb" src="product-library-assets/images/product-neck.png" alt="">
+        <div class="product-info">
+          <h3>颈椎按摩仪</h3>
+          <div class="meta"><span><img src="product-library-assets/icons/person.svg" alt="">成员推荐 · 玲玲</span><span>2024.05.12</span></div>
+          <div class="meta bottom"><span><img src="product-library-assets/icons/heart.svg" alt="">想买 32 人</span><span><img src="product-library-assets/icons/chat.svg" alt="">反馈 7 条</span></div>
+        </div>
+        <div class="actions">
+          <span class="status blue">待确认</span>
+          <div><button class="outline red" data-action="set">设为活动</button><button class="outline" data-link="product.html">查看</button><button class="outline danger" data-action="remove">移除</button></div>
+        </div>
+      </article>
+    </section>
+    <div class="rule"><img src="product-library-assets/icons/rule.svg" alt=""><b>同一产品只能由一个小队录入，不能重复参与。</b><a href="rules.html">查看规则说明 〉</a></div>
+    <button class="add" data-link="recommend-product.html"><img src="product-library-assets/icons/plus.svg" alt="">新增产品</button>
+  </main>
+  <div id="toast" class="toast">已操作</div>
+  <script>
+    const toast=document.getElementById('toast');
+    function showToast(text){toast.textContent=text;toast.classList.add('show');clearTimeout(window.__t);window.__t=setTimeout(()=>toast.classList.remove('show'),1500)}
+    document.addEventListener('click',event=>{
+      const link=event.target.closest('[data-link]'); if(link){location.href=link.dataset.link; return;}
+      const tab=event.target.closest('.tab'); if(tab){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');showToast('已切换筛选');return;}
+      const action=event.target.closest('[data-action]'); if(!action)return;
+      const map={set:'已设为本月活动',remove:'已移除产品',filter:'打开筛选条件'};
+      showToast(map[action.dataset.action]||'已点击');
+    });
+  </script>
+</body>
+</html>

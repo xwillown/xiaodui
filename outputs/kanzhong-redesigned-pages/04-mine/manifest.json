@@ -1,0 +1,344 @@
+{
+  "page": "04-mine 我的页面",
+  "design": "design.png",
+  "images": [
+    {
+      "file": "images/profile-avatar.png",
+      "box": [
+        64,
+        146,
+        185,
+        267
+      ]
+    },
+    {
+      "file": "images/team-avatar-xiaofeng.png",
+      "box": [
+        70,
+        501,
+        151,
+        582
+      ]
+    },
+    {
+      "file": "images/team-avatar-najie.png",
+      "box": [
+        70,
+        656,
+        151,
+        737
+      ]
+    },
+    {
+      "file": "images/team-avatar-hongjie.png",
+      "box": [
+        70,
+        812,
+        151,
+        893
+      ]
+    },
+    {
+      "file": "images/souvenir-cup-photo.png",
+      "box": [
+        48,
+        1026,
+        262,
+        1190
+      ]
+    },
+    {
+      "file": "images/certificate-real-experience.png",
+      "box": [
+        52,
+        1290,
+        298,
+        1433
+      ]
+    },
+    {
+      "file": "images/certificate-certified-experience.png",
+      "box": [
+        318,
+        1290,
+        565,
+        1433
+      ]
+    },
+    {
+      "file": "images/certificate-contribution-star-locked.png",
+      "box": [
+        584,
+        1290,
+        829,
+        1433
+      ]
+    }
+  ],
+  "icons": [
+    {
+      "file": "icons/png/heart-original-crop.png",
+      "box": [
+        318,
+        64,
+        390,
+        124
+      ]
+    },
+    {
+      "file": "icons/png/bell-original-crop.png",
+      "box": [
+        640,
+        16,
+        716,
+        92
+      ]
+    },
+    {
+      "file": "icons/png/settings-original-crop.png",
+      "box": [
+        710,
+        14,
+        842,
+        96
+      ]
+    },
+    {
+      "file": "icons/png/profile-edit-pencil-original-crop.png",
+      "box": [
+        430,
+        225,
+        488,
+        274
+      ]
+    },
+    {
+      "file": "icons/png/joined-teams-original-crop.png",
+      "box": [
+        45,
+        318,
+        130,
+        392
+      ]
+    },
+    {
+      "file": "icons/png/month-contribution-star-original-crop.png",
+      "box": [
+        235,
+        318,
+        330,
+        395
+      ]
+    },
+    {
+      "file": "icons/png/certificate-shield-original-crop.png",
+      "box": [
+        360,
+        318,
+        455,
+        395
+      ]
+    },
+    {
+      "file": "icons/png/pending-gift-original-crop.png",
+      "box": [
+        470,
+        318,
+        565,
+        395
+      ]
+    },
+    {
+      "file": "icons/png/team-role-badge-original-crop.png",
+      "box": [
+        334,
+        503,
+        385,
+        532
+      ]
+    },
+    {
+      "file": "icons/png/green-check-small-original-crop.png",
+      "box": [
+        345,
+        1081,
+        377,
+        1112
+      ]
+    },
+    {
+      "file": "icons/png/ribbon-corner-original-crop.png",
+      "box": [
+        720,
+        960,
+        815,
+        1048
+      ]
+    },
+    {
+      "file": "icons/png/task-feedback-icon-original-crop.png",
+      "box": [
+        55,
+        1544,
+        104,
+        1593
+      ]
+    },
+    {
+      "file": "icons/png/task-camera-icon-original-crop.png",
+      "box": [
+        55,
+        1607,
+        104,
+        1656
+      ]
+    },
+    {
+      "file": "icons/png/task-receipt-icon-original-crop.png",
+      "box": [
+        55,
+        1670,
+        104,
+        1719
+      ]
+    },
+    {
+      "file": "icons/png/info-original-crop.png",
+      "box": [
+        40,
+        1730,
+        70,
+        1760
+      ]
+    },
+    {
+      "file": "icons/png/nav-home-original-crop.png",
+      "box": [
+        205,
+        1776,
+        248,
+        1826
+      ]
+    },
+    {
+      "file": "icons/png/nav-team-original-crop.png",
+      "box": [
+        365,
+        1776,
+        408,
+        1826
+      ]
+    },
+    {
+      "file": "icons/png/nav-product-original-crop.png",
+      "box": [
+        527,
+        1776,
+        570,
+        1826
+      ]
+    },
+    {
+      "file": "icons/png/nav-mine-original-crop.png",
+      "box": [
+        688,
+        1770,
+        732,
+        1828
+      ]
+    },
+    {
+      "file": "icons/png/chevron-original-crop.png",
+      "box": [
+        775,
+        1740,
+        808,
+        1766
+      ]
+    },
+    {
+      "file": "icons/svg/heart-outline.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/svg/bell-outline.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/svg/settings-outline.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/svg/joined-teams-filled.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/svg/month-contribution-star.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/svg/certificate-shield-star.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/svg/pending-gift-filled.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/svg/edit-pencil-outline.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/svg/task-feedback-filled.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/svg/task-camera-filled.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/svg/task-receipt-filled.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/svg/nav-home-outline.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/svg/nav-team-outline.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/svg/nav-product-outline.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/svg/nav-mine-filled.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/svg/chevron-right.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/svg/info-outline.svg",
+      "type": "svg"
+    },
+    {
+      "file": "icons/png/month-contribution-star-transparent.png",
+      "type": "transparent-png"
+    },
+    {
+      "file": "icons/png/certificate-shield-star-transparent.png",
+      "type": "transparent-png"
+    },
+    {
+      "file": "icons/png/pending-gift-filled-transparent.png",
+      "type": "transparent-png"
+    },
+    {
+      "file": "icons/png/joined-teams-filled-transparent.png",
+      "type": "transparent-png"
+    }
+  ]
+}

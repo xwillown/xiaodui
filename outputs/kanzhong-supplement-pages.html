@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>看中小队补充页面设计图</title>
+  <style>
+    :root{--bg:#fff8f3;--card:#fffdfb;--text:#35170f;--muted:#8c7770;--line:#f0ddd5;--red:#ff5752;--gold:#d9952d;--green:#62b14e;--orange:#f2a047;--blue:#6d72f5;--shadow:0 12px 30px rgba(98,48,28,.11)}
+    *{box-sizing:border-box} body{margin:0;background:#f5ece6;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+    .app{width:390px;min-height:844px;margin:0 auto;background:radial-gradient(circle at 86% 4%,rgba(255,202,185,.72),transparent 178px),linear-gradient(180deg,#fff8f3 0%,#fffdfb 45%,#fff9f4 100%);position:relative;overflow:hidden;padding:20px 15px 28px}
+    .screen{display:none}.screen.active{display:block}
+    h1,h2,h3,p{margin:0}.h1{font-size:33px;line-height:1.18;font-weight:950}.h2{font-size:22px;font-weight:950}.body{font-size:15px;line-height:1.6;color:#68554d}.mini{font-size:12px;line-height:1.55;color:var(--muted)}.money{font-size:26px;font-weight:950;color:var(--red)}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}.back{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.68);border:1px solid var(--line);font-size:28px}.title{text-align:center;flex:1;font-size:22px;font-weight:950}.pill{height:38px;display:inline-flex;align-items:center;justify-content:center;padding:0 14px;border-radius:999px;background:#f4e8e2;color:#7a4b2c;font-size:13px;font-weight:850}
+    .card{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}.section{margin-top:14px}.section-head{display:flex;align-items:baseline;justify-content:space-between;margin:22px 2px 11px}.section-head h2{font-size:21px;font-weight:950}.link{font-size:13px;color:#9a8278}
+    .btn{height:46px;border-radius:999px;background:linear-gradient(135deg,#ff746c,#ff4948);color:#fff;font-weight:900;border:0;padding:0 22px}.ghost{height:40px;border-radius:999px;border:1px solid #d9944d;color:#8b4d21;background:#fff9f3;font-weight:850;padding:0 16px}.input{height:52px;border:1px solid var(--line);border-radius:13px;background:#fff;padding:0 14px;color:#6f5b53;display:flex;align-items:center;justify-content:space-between}.textarea{height:92px;border:1px solid var(--line);border-radius:13px;background:#fff;padding:13px 14px;color:#8c7770}
+    .logo{display:flex;align-items:center;gap:10px;justify-content:center;margin:34px 0 20px}.heart{width:42px;height:34px;position:relative}.heart:before,.heart:after{content:"";position:absolute;top:4px;width:24px;height:31px;border-radius:20px 20px 6px 6px;background:linear-gradient(135deg,#ff7770,#ff4648);transform-origin:50% 78%}.heart:before{left:6px;transform:rotate(-42deg)}.heart:after{right:6px;transform:rotate(42deg)}
+    .avatar{width:62px;height:62px;border-radius:50%;object-fit:cover;background:#f4ddd0;border:2px solid #fff}.avatar-lg{width:104px;height:104px}.hero-card{padding:22px 18px}.field{margin:14px 0}.field label{display:block;font-weight:900;margin-bottom:8px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#6f5b53;font-weight:800}.chip.on{border-color:var(--red);background:#fff1ee;color:var(--red)}
+    .row{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;padding:13px 12px;border-bottom:1px solid #f1e2da}.row:last-child{border-bottom:0}.row strong{font-size:17px}.metric{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}.metric span{font-size:12px;color:var(--muted)}.metric b{display:block;color:var(--text);font-size:15px}
+    .product-row{display:grid;grid-template-columns:86px 1fr auto;gap:12px;padding:13px;border-bottom:1px solid #f1e2da;align-items:center}.pimg{width:86px;height:70px;border-radius:10px;object-fit:cover}.tag{display:inline-flex;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:900}.green{background:#e7f6e2;color:#38943b}.orange{background:#fff0df;color:#df8420}.redtag{background:#fff0ef;color:var(--red)}
+    .cert{height:152px;border-radius:14px;border:1px solid #edc78f;background:linear-gradient(135deg,#fff8e9,#fff);padding:20px;text-align:center}.cert h2{font-size:24px;color:#8b4d21}.seal{width:58px;height:58px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(135deg,#ffe19a,#c77d20);display:grid;place-items:center;color:#fff;font-weight:950}
+    .gift-img{width:100%;height:140px;object-fit:cover}.souvenir{display:grid;grid-template-columns:1fr .85fr;background:linear-gradient(135deg,#fff8e9,#fff1e9)}.souvenir>div{padding:18px 14px}.bottom-note{position:absolute;left:15px;right:15px;bottom:18px;color:#a17340;background:#fff4df;border:1px solid #efd4a4;border-radius:13px;padding:10px 12px;font-size:12px;line-height:1.5}
+  </style>
+</head>
+<body>
+<main class="app">
+  <section id="login" class="screen active">
+    <div class="logo"><div class="heart"></div><div><h2 class="h2">看中小队</h2><p class="mini">一起选好物</p></div></div>
+    <div class="card hero-card">
+      <h1 class="h1">欢迎加入看中小队</h1><p class="body" style="margin-top:10px">登录后可以加入熟悉的带头人小队，参与真实反馈，领取证书和小队纪念品。</p>
+      <div class="field"><label>手机号</label><div class="input">138 0000 0000</div></div>
+      <div class="field"><label>验证码</label><div style="display:grid;grid-template-columns:1fr 110px;gap:8px"><div class="input">8866</div><button class="ghost">获取验证码</button></div></div>
+      <button class="btn" style="width:100%;margin-top:10px">登录 / 注册</button>
+      <p class="mini" style="margin-top:12px">我已阅读并同意《用户协议》和《隐私说明》</p>
+    </div>
+  </section>
+  <section id="profile-setup" class="screen">
+    <div class="top"><div class="back">‹</div><div class="title">设置头像昵称</div><span class="link">跳过</span></div>
+    <div class="card hero-card"><h1 class="h1">让队长认识你</h1><p class="body" style="margin-top:10px">设置一个大家熟悉的头像和昵称，加入小队后更容易被看见。</p>
+      <div style="text-align:center;margin:22px 0"><img class="avatar avatar-lg" src="assets/css/leader-najie.png"><br><button class="ghost" style="margin-top:10px">更换头像</button></div>
+      <div class="field"><label>昵称 *</label><div class="input">小美</div></div><div class="field"><label>个人介绍</label><div class="textarea">认真生活，热爱分享好物</div></div>
+      <div class="field"><label>关注品类</label><div class="chips"><span class="chip on">护肤美妆</span><span class="chip on">家居日用</span><span class="chip">健康滋补</span><span class="chip">服饰内衣</span></div></div>
+      <button class="btn" style="width:100%">保存并继续</button>
+    </div>
+  </section>
+  <section id="identity" class="screen">
+    <div class="top"><div class="back">‹</div><div class="title">完善认证资料</div><span class="link">稍后</span></div>
+    <div class="card hero-card"><h1 class="h1">帮助小队确认真实身份</h1><p class="body" style="margin-top:10px">这些信息只用于小队活动、证书和纪念品领取，不会展示给其他队员。</p>
+      <div class="field"><label>你的身份</label><div class="chips"><span class="chip on">直播间老朋友</span><span class="chip">好物爱分享</span><span class="chip">小队带头人</span></div></div>
+      <div class="field"><label>常用收货地区</label><div class="input">浙江杭州</div></div><div class="field"><label>购买用户认证</label><div class="input">上传直播间购买截图（选填） 〉</div></div>
+      <p class="bottom-note">上传购买截图不是必须，但能更快通过认证，也更容易领取认证证书和纪念品。可遮挡隐私信息。</p>
+    </div>
+  </section>
+  <section id="switch" class="screen">
+    <div class="top"><div class="back">×</div><div class="title">切换小队</div><span></span></div><p class="body">你可以同时加入多个小队，贡献和排名按小队分别计算。</p>
+    <div class="input" style="margin:14px 0">搜索带头人或小队</div><div class="section-head"><h2>我已加入的小队</h2><span>3 个</span></div>
+    <div class="card" id="joined"></div><div class="section-head"><h2>推荐加入的小队</h2><span>可继续加入</span></div><div class="card" id="suggested"></div>
+  </section>
+  <section id="leaderboard" class="screen">
+    <div class="top"><div class="back">‹</div><div class="title">小凤小队榜单</div><span class="pill">小凤小队⌄</span></div>
+    <div class="card hero-card"><div class="metric"><span>本月总奖金<b style="color:var(--red)">¥8,000</b></span><span>榜单结构<b>10+1</b></span><span>我的贡献<b>128</b></span><span>总排名<b>12</b></span></div></div>
+    <div class="card hero-card" style="margin-top:12px"><h2 class="h2">小队总榜 TOP5</h2><div id="rankers" style="display:flex;justify-content:space-between;text-align:center;margin-top:18px"></div><div class="input" style="margin-top:16px;background:#fff0ef">我的排名：第 12 名　我的贡献：128 分</div></div>
+    <div class="section-head"><h2>产品榜入口</h2><span>10个活动产品</span></div><div class="card" id="rank-products"></div>
+  </section>
+  <section id="recommend" class="screen">
+    <div class="top"><div class="back">‹</div><div class="title">推荐产品</div><span class="pill">小凤小队</span></div>
+    <p class="bottom-note" style="position:static;margin-bottom:12px">推荐你正在用或觉得值得的小物，队长确认后可进入产品库。</p>
+    <div class="card hero-card"><div class="field"><label>产品名称 *</label><div class="input">请输入产品名称</div></div><div class="field"><label>产品品类 *</label><div class="input">洗护清洁 〉</div></div><div class="field"><label>产品图片</label><div class="input">上传产品图片 〉</div></div><div class="field"><label>推荐理由 *</label><div class="textarea">为什么想推荐给小队？</div></div><button class="btn" style="width:100%">提交给队长确认</button></div>
+  </section>
+  <section id="feedback" class="screen">
+    <div class="top"><div class="back">‹</div><div class="title">写真实反馈</div><span></span></div>
+    <div class="card row"><img class="avatar" style="border-radius:12px" src="assets/css/product-shampoo.png"><div><strong>氨基酸柔顺洗发水套装</strong><p class="mini">小凤小队 · 本产品榜奖金池 ¥1,000</p></div><span></span></div>
+    <div class="card hero-card" style="margin-top:12px"><div class="field"><label>用了多久 *</label><div class="chips"><span class="chip">1周内</span><span class="chip on">1个月</span><span class="chip">3个月</span><span class="chip">半年以上</span></div></div><div class="field"><label>喜欢哪里 *</label><div class="textarea">说说最满意的地方</div></div><div class="field"><label>不满意哪里</label><div class="textarea">有没有可以改进的地方</div></div><div class="field"><label>产品实拍</label><div class="input">上传正在使用的产品照片 +10贡献</div></div><button class="btn" style="width:100%">提交真实反馈</button></div>
+  </section>
+  <section id="souvenir" class="screen">
+    <div class="top"><div class="back">‹</div><div class="title">领取小队纪念品</div><span></span></div>
+    <div class="card"><img class="gift-img" src="assets/css/souvenir-cup.png"><div class="hero-card"><p class="tag">小凤小队 · 限量30份</p><h1 class="h1">小凤暖心纪念杯</h1><p class="body">你已满足领取条件，剩余名额 12 份。</p></div></div>
+    <div class="card hero-card" style="margin-top:12px"><h2 class="h2">领取条件</h2><div class="input" style="margin-top:10px">提交真实反馈　已完成</div><div class="input" style="margin-top:10px">上传产品实拍　已完成</div><div class="input" style="margin-top:10px">队长审核　已通过</div><button class="btn" style="width:100%;margin-top:14px">提交领取申请</button></div>
+  </section>
+  <section id="certificate" class="screen">
+    <div class="top"><div class="back">‹</div><div class="title">荣誉证书</div><span></span></div>
+    <div class="card hero-card"><div class="cert"><div class="seal">证</div><h2>真实体验官证书</h2><p class="body">小美 · 小凤小队</p><p class="mini" style="margin-top:10px">感谢你认真分享真实使用体验</p></div><button class="btn" style="width:48%;margin-top:14px">保存证书图</button><button class="ghost" style="width:48%;margin-top:14px">分享给朋友</button></div>
+    <div class="card hero-card" style="margin-top:12px"><h2 class="h2">下一级证书</h2><p class="body">认证真实体验官 1/3</p><div style="height:8px;background:#eaded9;border-radius:999px;margin-top:10px"><span style="display:block;width:33%;height:100%;background:var(--red);border-radius:999px"></span></div></div>
+  </section>
+  <section id="rules" class="screen">
+    <div class="top"><div class="back">‹</div><div class="title">规则说明</div><span></span></div>
+    <div class="card hero-card"><h2 class="h2">小队参与规则</h2><div class="input" style="margin-top:12px">1. 可以加入多个小队</div><div class="input" style="margin-top:10px">2. 同一产品只能由一个小队录入</div><div class="input" style="margin-top:10px">3. 每队每月最多选择10个活动产品</div><div class="input" style="margin-top:10px">4. 每个活动产品都有产品榜</div><div class="input" style="margin-top:10px">5. 10个产品榜 + 1个小队总榜</div></div>
+  </section>
+</main>
+<script>
+const A='assets/css/';
+const teams=[['小凤小队','¥5,000','128人活跃','6/10','leader-xiaofeng.png'],['娜姐小队','¥4,200','142人活跃','7/10','leader-najie.png'],['红姐小队','¥3,500','98人活跃','6/10','leader-hongjie.png'],['金哥小队','¥4,500','96人活跃','5/10','leader-jinge.png'],['胖阿姨小队','¥3,800','110人活跃','6/10','leader-pangayi.png']];
+function teamRow(t, joined){return `<div class="row"><img class="avatar" src="${A+t[4]}"><div><strong>${t[0]}</strong><p class="mini">${t[1]} · ${t[2]} · ${t[3]}</p></div><button class="${joined?'btn':'ghost'}" style="height:36px;padding:0 14px">${joined?'切换':'加入'}</button></div>`}
+document.getElementById('joined').innerHTML=teams.slice(0,3).map(t=>teamRow(t,true)).join('');
+document.getElementById('suggested').innerHTML=teams.slice(3).map(t=>teamRow(t,false)).join('');
+document.getElementById('rankers').innerHTML=['小雨滴','花花','小美','阳光','暖暖'].map((n,i)=>`<div><img class="avatar" src="${A+teams[i%teams.length][4]}"><strong style="display:block;font-size:13px">${n}</strong><span class="mini">${[128,96,78,56,48][i]}分</span></div>`).join('');
+document.getElementById('rank-products').innerHTML=[['氨基酸柔顺洗发水套装','¥1,000','product-shampoo.png'],['养生壶 1.5L','¥800','product-kettle.png'],['保湿修护面霜','¥600','product-cream.png']].map(p=>`<div class="product-row"><img class="pimg" src="${A+p[2]}"><div><strong>${p[0]}</strong><p class="mini">产品榜奖金池 ${p[1]}</p></div><button class="ghost">看榜</button></div>`).join('');
+const id=location.hash.replace('#','')||'login';document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+</script>
+</body>
+</html>
