@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -44,5 +44,6 @@
     document.addEventListener('click',e=>{const role=e.target.closest('[data-role]');if(role){document.querySelectorAll('[data-role]').forEach(x=>{x.classList.remove('active');const c=x.querySelector('.check');if(c)c.remove()});role.classList.add('active');role.insertAdjacentHTML('afterbegin','<img class="check" src="identity-assets/icons/check.svg" alt="">');showToast('已选择身份');}
     const a=e.target.closest('[data-action]');if(!a)return;const map={back:'返回上一页',later:'稍后完善',area:'选择收货地区',buyer:'选择购买人身份',upload:'选择截图上传',finish:'完成设置，进入首页'};showToast(map[a.dataset.action]||'已点击');});
   </script>
+  <script src="link-fixes.js"></script>
 </body>
 </html>

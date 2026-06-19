@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -11,10 +11,10 @@
 </head>
 <body>
   <main class="phone">
-    <header class="top"><button class="back" data-go="rules.html" aria-label="返回"><img src="rules-assets/icons/back.svg" alt=""></button><h1>规则详情</h1><span></span></header>
+    <header class="top"><button class="back" data-back-rule aria-label="返回"><img src="rules-assets/icons/back.svg" alt=""></button><h1>规则详情</h1><span></span></header>
     <section class="hero"><div class="hero-head"><span class="num" id="num">1</span><span class="round"><img id="icon" src="rules-assets/icons/team.svg" alt=""></span><h2 id="title">可以加入多个小队</h2></div><p id="summary">你可以同时加入多个小队，贡献和排名按小队分别计算。</p></section>
     <section class="card"><h3><img src="rules-assets/icons/check.svg" alt="">怎么理解</h3><div class="steps" id="steps"></div><div class="tip"><img src="rules-assets/icons/bulb.svg" alt=""><span id="tip">选择熟悉的小队加入，后续参与产品和反馈都会按小队分别记录。</span></div></section>
-    <div class="actions"><button class="btn outline" data-go="rules.html">返回规则列表</button><button class="btn primary" id="primary">我知道了</button></div>
+    <div class="actions"><button class="btn outline" data-back-rule>返回规则列表</button><button class="btn primary" id="primary">我知道了</button></div>
   </main>
   <script>
     const rules = {
@@ -25,12 +25,20 @@
       5:{icon:'trophy.svg',title:'10个产品榜 + 1个小队总榜 = 本月小队总奖金',summary:'本月总奖金会在 10 个产品榜和 1 个小队总榜中分配。',steps:['每个小队有自己的本月总奖金池。','队长可配置产品榜和总榜的奖金分配。','队员按榜单规则获得对应奖励或荣誉。'],tip:'榜单结构保持简单：产品榜看单品贡献，总榜看小队整体贡献。',primary:'查看总榜',go:'leaderboard.html'},
       6:{icon:'medal.svg',title:'真实反馈可解锁证书和纪念品',summary:'认真参与活动并提交真实反馈，即可解锁荣誉证书和小队纪念品。',steps:['提交真实反馈后可获得贡献值和证书进度。','上传产品实拍或购物截图，可帮助队长确认真实使用。','满足纪念品条件后，可以提交领取申请。'],tip:'真实、清楚、有参考价值的反馈最容易被队长认可。',primary:'去写真反馈',go:'feedback.html'}
     };
-    const id = new URLSearchParams(location.search).get('rule') || '1';
+    const pageParams = new URLSearchParams(location.search);
+    const id = pageParams.get('rule') || '1';
+    const origin = pageParams.get('origin') || 'home';
+    function backToRulesList() {
+      location.href = `rules.html?from=${encodeURIComponent(origin)}`;
+    }
     const data = rules[id] || rules[1];
     num.textContent = id; icon.src = 'rules-assets/icons/' + data.icon; title.textContent = data.title; summary.textContent = data.summary; tip.textContent = data.tip;
     steps.innerHTML = data.steps.map((s,i)=>`<div class="step"><span class="dot">${i+1}</span><span><b>${['规则说明','操作方式','结果展示'][i] || '补充说明'}</b>${s}</span></div>`).join('');
     primary.textContent = data.primary; primary.addEventListener('click',()=>location.href=data.go);
+    document.querySelectorAll('[data-back-rule]').forEach(el=>el.addEventListener('click',backToRulesList));
     document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>location.href=el.dataset.go));
   </script>
+  <script src="link-fixes.js"></script>
 </body>
 </html>
+

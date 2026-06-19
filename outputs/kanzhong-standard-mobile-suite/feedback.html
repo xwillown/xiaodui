@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -34,5 +34,6 @@
     document.addEventListener('click',e=>{if(e.target.closest('[data-action="photo"]')||e.target.closest('[data-action="receipt"]')){location.href='upload-proof.html';return};if(e.target.closest('[data-action="submit"]')){location.href='submit-success.html';return};const link=e.target.closest('[data-link]');if(link){location.href=link.dataset.link;return}const opt=e.target.closest('.option');if(opt){opt.parentElement.querySelectorAll('.option').forEach(x=>x.classList.remove('active'));opt.classList.add('active');showToast('已选择使用时长');return}const rec=e.target.closest('.rec');if(rec){rec.parentElement.querySelectorAll('.rec').forEach(x=>x.classList.remove('active'));rec.classList.add('active');showToast('已选择推荐意愿');return}const btn=e.target.closest('[data-action]');if(!btn)return;const map={guide:'打开反馈指南',rules:'查看规则说明',photo:'选择产品照片',receipt:'选择购物截图',certificate:'查看证书进度',submit:'已提交真实反馈'};showToast(map[btn.dataset.action]||'已点击');});
   document.querySelectorAll('[data-go]').forEach(btn=>btn.addEventListener('click',()=>location.href=btn.dataset.go));
   </script>
+  <script src="link-fixes.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -34,7 +34,16 @@
   <div class="toast" id="toast"></div>
   <script>
     const toast=document.getElementById('toast');function showToast(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.__t);window.__t=setTimeout(()=>toast.classList.remove('show'),1500)}
-    document.addEventListener('click',e=>{const btn=e.target.closest('[data-action]');if(!btn)return;if(btn.dataset.action==='back'){history.length>1?history.back():location.href='team.html';return}if(btn.dataset.action==='ok'){showToast('已了解规则');setTimeout(()=>{history.length>1?history.back():location.href='team.html'},500);return}showToast('查看规则详情');});
+    const rulesParams = new URLSearchParams(location.search);
+    const rulesOrigin = rulesParams.get('from') || 'home';
+    function rulesBackTarget() {
+      if (rulesOrigin === 'team') return 'team.html';
+      if (rulesOrigin === 'product') return 'product.html';
+      if (rulesOrigin === 'mine') return '../kanzhong-redesigned-pages/04-mine-v2/design-source.html';
+      return 'index.html';
+    }
+    function goRulesBack(){ location.href = rulesBackTarget(); }
+    document.addEventListener('click',e=>{const btn=e.target.closest('[data-action]');if(!btn)return;if(btn.dataset.action==='back'){goRulesBack();return}if(btn.dataset.action==='ok'){showToast('已了解规则');setTimeout(goRulesBack,500);return}showToast('查看规则详情');});
   </script>
 
 <script id="rule-detail-link-fix">
@@ -42,10 +51,11 @@ document.querySelectorAll('.rule-row').forEach((row,index)=>{
   row.addEventListener('click', event => {
     event.preventDefault();
     event.stopImmediatePropagation();
-    location.href = `rule-detail.html?rule=${index + 1}`;
+    location.href = `rule-detail.html?rule=${index + 1}&from=rules&origin=${encodeURIComponent(rulesOrigin)}`;
   }, true);
 });
 </script>
 
+  <script src="link-fixes.js"></script>
 </body>
 </html>

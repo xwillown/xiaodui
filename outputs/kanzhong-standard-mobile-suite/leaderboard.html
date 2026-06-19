@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -39,5 +39,6 @@
     const toast=document.getElementById('toast');function showToast(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.__t);window.__t=setTimeout(()=>toast.classList.remove('show'),1500)}
     document.addEventListener('click',e=>{const link=e.target.closest('[data-link]');if(link){location.href=link.dataset.link;return}const tab=e.target.closest('[data-tab]');if(tab){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');showToast(tab.dataset.tab==='team'?'已切换小队总榜':'已切换产品榜');return}const btn=e.target.closest('[data-action]');if(btn)showToast(btn.textContent.trim()||'已点击');});
   </script>
+  <script src="link-fixes.js"></script>
 </body>
 </html>

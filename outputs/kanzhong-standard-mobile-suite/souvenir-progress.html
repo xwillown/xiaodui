@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -87,5 +87,7 @@
     function showToast(text){toast.textContent=text;toast.classList.add('show');clearTimeout(window.__t);window.__t=setTimeout(()=>toast.classList.remove('show'),1500)}
     document.addEventListener('click',e=>{const link=e.target.closest('[data-link]');if(link){location.href=link.dataset.link;return}const action=e.target.closest('[data-action]');if(action){showToast(action.dataset.action==='contact'?'已为你联系队长':'已点击')}});
   </script>
+  <script src="link-fixes.js"></script>
 </body>
 </html>
+

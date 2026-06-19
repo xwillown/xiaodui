@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -35,5 +35,6 @@
     document.querySelector('.textarea').addEventListener('input',e=>{document.querySelector('.count').textContent=e.target.value.length+'/300'});
     document.addEventListener('click',e=>{if(e.target.closest('[data-action="submit"]')){location.href='submit-success.html';return};const link=e.target.closest('[data-link]');if(link){location.href=link.dataset.link;return}const chip=e.target.closest('[data-chip]');if(chip){document.querySelectorAll('[data-chip]').forEach(c=>{c.classList.remove('active');c.querySelector('img')?.remove()});chip.classList.add('active');chip.insertAdjacentHTML('afterbegin','<img src="recommend-product-assets/icons/check.svg" alt="">');showToast('已选择关系');return}const btn=e.target.closest('[data-action]');if(!btn)return;const map={team:'切换小队',category:'选择产品品类',upload:'选择图片上传',channel:'填写购买渠道',check:'会在提交前自动检查',submit:'已提交给队长确认'};showToast(map[btn.dataset.action]||'已点击');});
   </script>
+  <script src="link-fixes.js"></script>
 </body>
 </html>

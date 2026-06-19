@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -28,5 +28,6 @@
     const toast=document.getElementById('toast');function showToast(t){toast.textContent=t;toast.classList.add('show');clearTimeout(window.__t);window.__t=setTimeout(()=>toast.classList.remove('show'),1500)}
     document.addEventListener('click',e=>{const link=e.target.closest('[data-link]');if(link){location.href=link.dataset.link;return}const btn=e.target.closest('[data-action]');if(!btn)return;const map={rules:'查看领取规则',area:'选择收货地区',submit:'已提交领取申请'};showToast(map[btn.dataset.action]||'已点击');});
   </script>
+  <script src="link-fixes.js"></script>
 </body>
 </html>

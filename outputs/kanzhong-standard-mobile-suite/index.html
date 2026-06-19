@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -38,12 +38,14 @@
       box-shadow: inset 0 0 0 1px #f0ded6;
       position: relative;
       overflow: visible;
+      isolation: isolate;
     }
-    .notify img { width: clamp(27px, 4.5vw, 34px); height: clamp(27px, 4.5vw, 34px); object-fit: contain; display: block; }
+    .notify img { width: clamp(27px, 4.5vw, 34px); height: clamp(27px, 4.5vw, 34px); object-fit: contain; display: block; position: relative; z-index: 1; }
     .notify .badge {
       position: absolute;
-      right: -3px;
-      top: -7px;
+      right: -5px;
+      top: -8px;
+      min-width: 24px;
       width: 24px;
       height: 24px;
       border: 2px solid #fff9f4;
@@ -55,6 +57,9 @@
       font-size: 13px;
       line-height: 1;
       font-weight: 900;
+      z-index: 3;
+      box-shadow: 0 2px 5px rgba(239, 79, 82, .2);
+      pointer-events: none;
     }
     .rule-btn {
       width: clamp(128px, 25vw, 178px);
@@ -354,7 +359,15 @@
     .modal { width: min(92vw, 360px); border-radius: 20px; background: #fffaf5; padding: 22px 20px; box-shadow: 0 24px 70px rgba(62, 27, 14, .2); }
     .modal h3 { margin: 0 0 12px; font-size: 22px; text-align: center; }
     .modal p { color: #68534d; line-height: 1.7; }
+    .modal .join-preview { display: flex; align-items: center; gap: 12px; margin: 6px 0 14px; padding: 12px; border-radius: 14px; background: #fff3eb; border: 1px solid #f2d8c8; }
+    .modal .join-preview img { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; box-shadow: 0 6px 16px rgba(116,55,25,.12); }
+    .modal .join-preview b { display: block; font-size: 18px; color: #32160f; }
+    .modal .join-preview span { display: block; margin-top: 4px; color: #8b6d63; font-size: 13px; }
+    .modal .join-benefits { margin: 12px 0 16px; padding: 12px 14px; border-radius: 14px; background: #fffaf5; border: 1px solid #f0dfd4; color: #7b4b36; line-height: 1.8; font-size: 14px; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+    .modal-actions button:only-child { grid-column: 1 / -1; }
     .modal button { width: 100%; height: 42px; border-radius: 999px; color: white; background: #ef4f52; font-weight: 900; }
+    .modal button.secondary { color: #6f5349; background: #fff; border: 1px solid #ead7cc; }
     @media (max-width: 520px) {
       .phone { padding-left: 14px; padding-right: 14px; }
       .topbar { align-items: center; }
@@ -395,8 +408,8 @@
     <header class="topbar">
       <img class="brand" src="home-assets/images/brand-logo.png" alt="看中小队 一起选好物">
       <div class="top-actions">
-        <button class="notify" type="button" data-action="notify" aria-label="通知 3 条"><img src="home-assets/icons/bell.svg" alt=""><span class="badge">3</span></button>
-        <button class="rule-btn" type="button" data-modal="rules" aria-label="规则说明">规则说明</button>
+        <button class="notify" type="button" data-notify-link="true" aria-label="通知 3 条"><img src="home-assets/icons/bell.svg" alt=""><span class="badge">3</span></button>
+        <button class="rule-btn" type="button" data-rule-link="true" aria-label="规则说明">规则说明</button>
       </div>
     </header>
 
@@ -416,7 +429,7 @@
         <div class="promo-kicker">🎁 本月小队纪念品</div>
         <h2 class="promo-title">小凤小队 · 暖心纪念杯</h2>
         <p class="promo-desc">完成真实反馈，领取专属纪念品</p>
-        <button class="claim-btn" type="button" data-modal="gift">查看领取条件 〉</button>
+        <button class="claim-btn" type="button" data-claim-ready="false">查看领取条件 〉</button>
       </div>
     </section>
 
@@ -496,21 +509,21 @@
         <button class="join-btn" type="button">加入小队</button>
       </article>
       </div>
-      <div class="more-wrap"><button class="more" type="button" data-action="more"><span>查看全部带头人</span><i class="more-arrow" aria-hidden="true"></i></button></div>
+      <div class="more-wrap"><button class="more" type="button" data-home-more="true"><span>查看全部带头人</span><i class="more-arrow" aria-hidden="true"></i></button></div>
     </section>
 
     <section class="rule-card">
       <img src="home-assets/icons/rule-shield.png" alt="">
       <div><h3>产品归属规则</h3><p>同一产品只能在一个小队录入，已被其他小队录入的产品，无法重复录入。</p></div>
-      <button type="button" data-modal="rules">去了解 〉</button>
+      <button type="button" data-rule-link="true">去了解 〉</button>
     </section>
   </main>
 
   <nav class="bottom">
-    <button class="nav active" type="button"><img src="home-assets/icons/home.svg" alt="">首页</button>
-    <a class="nav" href="team.html"><img src="home-assets/icons/team.svg" alt="">小队</a>
-    <a class="nav" href="product.html"><img src="home-assets/icons/bag.svg" alt="">产品</a>
-    <a class="nav" href="../kanzhong-redesigned-pages/04-mine-v2/design-source.html"><img src="home-assets/icons/mine-active.svg" alt="">我的</a>
+    <a class="nav active" href="index.html" aria-current="page"><img src="../kanzhong-redesigned-pages/04-mine-v2/icons/svg/home-active.svg" alt="">首页</a>
+    <a class="nav" href="team.html"><img src="../kanzhong-redesigned-pages/04-mine-v2/icons/svg/team.svg" alt="">小队</a>
+    <a class="nav" href="product.html"><img src="../kanzhong-redesigned-pages/04-mine-v2/icons/svg/bag.svg" alt="">产品</a>
+    <a class="nav" href="../kanzhong-redesigned-pages/04-mine-v2/design-source.html"><img src="../kanzhong-redesigned-pages/04-mine-v2/icons/svg/mine.svg" alt="">我的</a>
   </nav>
 
   <div class="toast" id="toast"></div>
@@ -518,7 +531,9 @@
     <section class="modal">
       <h3 id="modalTitle">规则说明</h3>
       <div id="modalBody"></div>
-      <button type="button" data-close>知道了</button>
+      <div class="modal-actions" id="modalActions">
+        <button type="button" data-close>知道了</button>
+      </div>
     </section>
   </div>
 
@@ -527,6 +542,8 @@
     const modal = document.getElementById('modal');
     const modalTitle = document.getElementById('modalTitle');
     const modalBody = document.getElementById('modalBody');
+    const modalActions = document.getElementById('modalActions');
+    let pendingJoinCard = null;
 
     function showToast(text) {
       toast.textContent = text;
@@ -535,14 +552,114 @@
     }
 
     function openModal(type) {
+      pendingJoinCard = null;
       modalTitle.textContent = type === 'gift' ? '小凤小队 · 暖心纪念杯' : '产品归属规则';
       modalBody.innerHTML = type === 'gift'
         ? '<p>完成真实反馈并上传产品实拍后，可申请领取本月小队纪念品。</p>'
         : '<p>同一产品只能由一个小队录入。已被其他小队录入的产品，无法重复录入。每个小队每月可选择 10 个产品参与奖金池活动。</p>';
+      modalActions.innerHTML = '<button type="button" data-close>知道了</button>';
       modal.classList.add('open');
     }
 
-    document.addEventListener('click', e => { if (e.target.closest('[data-action="rules"]') || /规则/.test(e.target.closest('button,a')?.textContent || '')) { location.href='rules.html'; return; } });
+    function cleanTeamName(card) {
+      return (card.querySelector('h3')?.childNodes?.[0]?.textContent || card.querySelector('h3')?.textContent || '小队').trim();
+    }
+
+    function setJoinState(card, joined) {
+      card.classList.toggle('joined', joined);
+      card.querySelectorAll('.join-btn').forEach(btn => {
+        btn.classList.toggle('joined', joined);
+        btn.textContent = joined ? '已加入' : '加入小队';
+      });
+    }
+
+    function openJoinModal(card) {
+      pendingJoinCard = card;
+      const name = cleanTeamName(card);
+      const avatar = card.querySelector('.avatar')?.getAttribute('src') || '';
+      const meta = card.querySelector('.team-meta')?.textContent?.replace(/\s+/g, ' ').trim() || '贡献和排名按小队分别计算';
+      modalTitle.textContent = `加入${name}？`;
+      modalBody.innerHTML = `
+        <div class="join-preview">
+          <img src="${avatar}" alt="">
+          <div><b>${name}</b><span>${meta}</span></div>
+        </div>
+        <p>加入后可以参与小队活动，写真反馈、贡献值、证书和纪念品都会按小队单独记录。</p>
+        <div class="join-benefits">✓ 可同时加入多个小队<br>✓ 贡献和排名按小队分别计算</div>
+      `;
+      modalActions.innerHTML = '<button type="button" class="secondary" data-close>取消</button><button type="button" data-confirm-join>确认加入</button>';
+      modal.classList.add('open');
+    }
+
+    document.addEventListener('click', (event) => {
+      const claim = event.target.closest('.claim-btn');
+      if (!claim) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (claim.dataset.claimReady === 'true') {
+        location.href = 'souvenir-claim.html';
+      } else {
+        openModal('gift');
+      }
+    }, true);
+
+    document.addEventListener('click', (event) => {
+      const more = event.target.closest('[data-home-more]');
+      if (!more) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const grid = document.querySelector('.team-grid');
+      const label = more.querySelector('span');
+      grid.classList.toggle('expanded');
+      more.classList.toggle('expanded');
+      label.textContent = grid.classList.contains('expanded') ? '收起带头人' : '查看全部带头人';
+      showToast(grid.classList.contains('expanded') ? '已展开全部带头人' : '已收起带头人');
+    }, true);
+
+    document.addEventListener('click', (event) => {
+      const rule = event.target.closest('[data-rule-link]');
+      if (!rule) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      location.href = 'rules.html?from=home';
+    }, true);
+
+    document.addEventListener('click', (event) => {
+      const notify = event.target.closest('[data-notify-link]');
+      if (!notify) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      location.href = 'message-list.html';
+    }, true);
+
+    document.addEventListener('click', (event) => {
+      const join = event.target.closest('.join-btn');
+      if (!join) return;
+      const card = join.closest('.team-card');
+      if (!card) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (card.classList.contains('joined')) {
+        setJoinState(card, false);
+        showToast(`已退出${cleanTeamName(card)}`);
+        return;
+      }
+      openJoinModal(card);
+    }, true);
+
+    document.addEventListener('click', (event) => {
+      const confirmJoin = event.target.closest('[data-confirm-join]');
+      if (!confirmJoin || !pendingJoinCard) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const name = cleanTeamName(pendingJoinCard);
+      setJoinState(pendingJoinCard, true);
+      modal.classList.remove('open');
+      showToast(`已加入${name}`);
+      pendingJoinCard = null;
+    }, true);
+
+    document.addEventListener('click', e => { if (e.target.closest('[data-action="rules"]') || /规则/.test(e.target.closest('button,a')?.textContent || '')) { location.href='rules.html?from=home'; return; } });
     document.addEventListener('click', (event) => {
       const join = event.target.closest('.join-btn');
       if (join) {
@@ -576,5 +693,8 @@
     });
   document.querySelectorAll('[data-go]').forEach(btn=>btn.addEventListener('click',()=>location.href=btn.dataset.go));
   </script>
+  <script src="link-fixes.js"></script>
 </body>
 </html>
+
+
