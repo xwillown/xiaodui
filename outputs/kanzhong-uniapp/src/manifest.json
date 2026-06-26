@@ -1,0 +1,25 @@
+{
+  "name": "看中小队",
+  "appid": "__UNI__KANZHONGDUI",
+  "description": "看中小队微信小程序与 Web H5 前端",
+  "versionName": "0.2.0",
+  "versionCode": "200",
+  "transformPx": false,
+  "h5": {
+    "title": "看中小队",
+    "router": {
+      "mode": "history",
+      "base": "/dui/"
+    }
+  },
+  "mp-weixin": {
+    "appid": "wxcec6036741c4e039",
+    "setting": {
+      "urlCheck": true,
+      "es6": true,
+      "postcss": true,
+      "minified": true
+    },
+    "usingComponents": true
+  }
+}

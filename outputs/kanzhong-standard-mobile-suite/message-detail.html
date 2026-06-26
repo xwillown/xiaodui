@@ -35,8 +35,12 @@
 document.addEventListener('click', function(event){
   const el = event.target.closest('[data-action]');
   if(!el) return;
+  if(el.dataset.action === 'back'){
+    event.preventDefault();
+    location.href = 'message-list.html';
+    return;
+  }
   const map = {
-    back: 'index.html',
     list: 'message-list.html',
     detail: 'message-detail.html',
     team: 'team.html',

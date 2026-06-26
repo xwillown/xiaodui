@@ -99,7 +99,7 @@
       html, body { max-width: 100%; overflow-x: hidden; }
       body { padding-bottom: 72px; }
       img { max-width: 100%; }
-      .phone, main.phone, .page > .phone {
+      body > .phone, body > main.phone, body > .page > .phone {
         width: min(100vw, 640px) !important;
         max-width: 640px !important;
         margin-left: auto !important;
@@ -135,7 +135,7 @@
         gap: 4px !important;
         color: #544842 !important;
         font-size: 12px !important;
-        font-weight: 500 !important;
+        font-weight: 600 !important;
         text-decoration: none !important;
         background: transparent !important;
         border: 0 !important;
@@ -194,10 +194,10 @@
         pointer-events: none !important;
       }
       @media (min-width: 700px) {
-        .phone, main.phone, .page > .phone { width: min(86vw, 640px) !important; }
+        body > .phone, body > main.phone, body > .page > .phone { width: min(86vw, 640px) !important; }
       }
       @media (max-width: 430px) {
-        .phone, main.phone, .page > .phone { padding-left: 16px !important; padding-right: 16px !important; }
+        body > .phone, body > main.phone, body > .page > .phone { padding-left: 16px !important; padding-right: 16px !important; }
       }
     `);
   }
@@ -502,7 +502,6 @@
     if (page === "index.html") {
       wireText("规则说明", "rules.html");
       wireText("查看领取条件", "souvenir-claim.html");
-      wireText("加入小队", "team-modal-join-confirm.html");
       wireText("查看全部带头人", "switch-team.html");
       wireText("去了 解", "rules.html");
       wireText("去了解", "rules.html");
@@ -778,7 +777,7 @@
         box-shadow: none !important;
         color: #544842 !important;
         font-size: 12px !important;
-        font-weight: 500 !important;
+        font-weight: 600 !important;
         line-height: 1.15 !important;
         text-decoration: none !important;
         white-space: nowrap !important;
@@ -786,6 +785,10 @@
       .kz-mine-bottom .nav img {
         width: 25px !important;
         height: 25px !important;
+        min-width: 25px !important;
+        max-width: 25px !important;
+        min-height: 25px !important;
+        max-height: 25px !important;
         display: block !important;
         object-fit: contain !important;
         flex: 0 0 25px !important;
@@ -793,9 +796,17 @@
         transform: none !important;
         transform-origin: center center !important;
       }
+      .kz-mine-bottom .nav span {
+        display: block !important;
+        height: 14px !important;
+        line-height: 14px !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        white-space: nowrap !important;
+      }
       .kz-mine-bottom .nav.active {
         color: #ef4f52 !important;
-        font-weight: 900 !important;
+        font-weight: 600 !important;
       }
       .kz-mine-bottom .nav.active img {
         filter: none !important;
@@ -812,7 +823,7 @@
     nav.className = "bottom kz-mine-bottom";
     nav.innerHTML = tabs.map(function (tab) {
       const active = activeTab(tab.key);
-      const icon = active && tab.activeIcon ? tab.activeIcon : tab.icon;
+      const icon = active ? tab.activeIcon : tab.icon;
       const current = active ? ' aria-current="page"' : "";
       const activeClass = active ? " active" : "";
       return '<a class="nav' + activeClass + '" data-kz-tab="' + tab.key + '" href="' + tab.href + '"' + current + '><img src="' + icon + '" alt=""><span>' + tab.label + '</span></a>';

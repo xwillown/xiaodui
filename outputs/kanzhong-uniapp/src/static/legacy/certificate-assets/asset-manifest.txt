@@ -1,0 +1,17 @@
+reference-13-certificate.png
+images/flower-left.png
+images/gold-seal.png
+images/gold-small-seal.png
+images/purple-badge.png
+images/purple-small-seal.png
+images/recipient-avatar.png
+icons/back.svg
+icons/calendar.svg
+icons/check-green.svg
+icons/crown.svg
+icons/download.svg
+icons/lock.svg
+icons/save.svg
+icons/share-red.svg
+icons/share.svg
+icons/shield.svg

@@ -1,6 +1,13 @@
 outputs/*backup*/
 outputs/**/*.zip
 outputs/**/qa-screenshots/
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.env
+.env.*
+!.env.example
 work/
 __pycache__/
 *.pyc

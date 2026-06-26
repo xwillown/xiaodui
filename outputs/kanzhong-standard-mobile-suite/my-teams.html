@@ -23,7 +23,7 @@
     }
     button,input { font:inherit; color:inherit; }
     button { border:0; background:none; cursor:pointer; }
-    .phone { width:100%; max-width:853px; margin:0 auto; padding:34px 30px 24px; }
+    .phone { width:100%; max-width:640px; margin:0 auto; padding:34px 30px 96px; }
     .topbar { display:grid; grid-template-columns:58px 1fr auto; align-items:center; min-height:58px; gap:12px; }
     .back { width:48px; height:48px; display:grid; place-items:center; }
     .back img { width:38px; height:38px; }
@@ -144,46 +144,94 @@
     }
     .rule img { width:38px; height:38px; flex:none; }
     .rule button { margin-left:auto; color:#b46425; font-weight:800; white-space:nowrap; }
+    .bottom { position:fixed; left:50%; bottom:0; transform:translateX(-50%); width:100%; max-width:640px; height:72px; border-top:1px solid #eadbd2; background:rgba(255,255,255,.95); display:grid; grid-template-columns:repeat(4,1fr); z-index:10; box-sizing:border-box; overflow:hidden; }
+    .nav { display:grid; place-items:center; align-content:center; gap:4px; color:#544842; text-decoration:none; font-size:12px; font-weight:600; line-height:1.15; background:transparent; height:72px; }
+    .nav img { width:25px; height:25px; min-width:25px; max-width:25px; min-height:25px; max-height:25px; object-fit:contain; display:block; flex:0 0 25px; filter:none; transform:none; }
+    .nav.active { color:#ef4f52; font-weight:600; }
+    .nav.active img { filter:none; }
     .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(20px); opacity:0; pointer-events:none; transition:.25s ease; background:rgba(48,21,17,.9); color:#fff; padding:12px 22px; border-radius:999px; font-size:17px; z-index:20; white-space:nowrap; }
     .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
     @media (max-width:720px) {
-      .phone { width:100vw; max-width:100vw; padding:28px 16px 22px; overflow:hidden; }
+      .phone { width:100vw; max-width:100vw; padding:22px 16px 96px; overflow:hidden; }
       .topbar { grid-template-columns:42px minmax(0,1fr) 82px; }
-      .title { font-size:28px; }
-      .manage { min-width:0; width:64px; height:42px; font-size:0; gap:0; justify-self:end; }
-      .manage img { width:22px; height:22px; }
+      .back { width:40px; height:40px; }
+      .back img { width:30px; height:30px; }
+      .title { font-size:27px; line-height:1.15; }
+      .manage { min-width:0; width:64px; height:38px; font-size:0; gap:0; justify-self:end; }
+      .manage img { width:20px; height:20px; }
       .summary,.search,.team-card,.recommend-card,.rule { width:100%; max-width:100%; min-width:0; }
-      .summary { grid-template-columns:minmax(0,1fr); gap:18px; padding:22px 18px; }
-      .summary-item { border-right:0; border-bottom:1px solid #ead4c5; padding:0 0 16px; }
-      .summary-item:last-child { border-bottom:0; }
-      .summary-copy { margin-top:12px; font-size:16px; }
-      .summary-title { font-size:18px; }
-      .summary-number { font-size:40px; margin-top:10px; }
-      .claim-link { text-align:left; font-size:16px; }
-      .search { height:54px; }
+      .summary { margin-top:18px; min-height:0; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:18px 16px; border-radius:18px; }
+      .summary::after { right:-18px; bottom:-18px; width:82px; height:82px; opacity:.38; }
+      .summary-item { border-right:0; border-bottom:0; padding:0; }
+      .summary-item:first-child { grid-column:1 / -1; padding-bottom:12px; border-bottom:1px solid #ead4c5; }
+      .summary-item:nth-child(2),
+      .summary-item:nth-child(3) { min-height:104px; border-radius:14px; background:rgba(255,255,255,.68); border:1px solid rgba(234,212,197,.75); padding:12px 12px 10px; }
+      .summary-title { gap:10px; font-size:17px; white-space:normal; }
+      .summary-title img { width:36px; height:36px; }
+      .summary-title b { font-size:30px; }
+      .summary-copy { margin-top:10px; font-size:14px; line-height:1.55; }
+      .summary-number { font-size:34px; margin-top:9px; }
+      .summary-number small { font-size:18px; }
+      .claim-link { margin-top:8px; text-align:left; font-size:14px; }
+      .search { margin-top:18px; height:52px; padding:0 18px; }
+      .search img { width:27px; height:27px; }
       .search input { font-size:18px; }
-      .section-head h2 { font-size:25px; }
-      .sort,.all-leaders { font-size:16px; }
+      .section-head { margin:28px 6px 14px; }
+      .section-head h2 { font-size:25px; line-height:1.15; }
+      .sort,.all-leaders { flex:0 0 auto; font-size:15px; white-space:nowrap; }
       .copy,.section-head,.sort,.all-leaders { min-width:0; }
-      .team-main { grid-template-columns:82px minmax(0,1fr); gap:12px; align-items:start; }
-      .avatar,.recommend-card .avatar { width:74px; height:74px; }
-      .copy h3,.recommend-card .copy h3 { font-size:22px; }
-      .copy p,.recommend-card .copy p { font-size:15px; }
-      .enter { grid-column:1 / -1; width:126px; height:46px; justify-self:center; font-size:18px; margin-top:2px; }
-      .metrics { grid-template-columns:repeat(2,1fr); row-gap:10px; }
-      .metrics div { border-right:0; }
-      .metrics span { font-size:14px; }
-      .metrics b { font-size:22px; }
-      .team-foot { align-items:flex-start; flex-direction:column; font-size:14px; }
-      .pin-label { font-size:14px; height:30px; }
+      .team-card,.recommend-card { padding:14px 16px; border-radius:16px; }
+      .pin-label { right:14px; top:14px; height:28px; padding:0 9px; font-size:13px; }
+      .pin-label img { width:15px; height:15px; }
+      .team-main { grid-template-columns:60px minmax(0,1fr) 96px; gap:12px; align-items:center; padding-right:84px; }
+      .avatar,.recommend-card .avatar { width:60px; height:60px; }
+      .copy h3,.recommend-card .copy h3 { margin-bottom:7px; font-size:21px; line-height:1.15; flex-wrap:wrap; }
+      .copy h3 span { height:25px; font-size:13px; }
+      .copy h3 img { width:15px; height:15px; }
+      .copy p,.recommend-card .copy p { font-size:14px; line-height:1.35; white-space:normal; }
+      .enter { grid-column:3; width:96px; height:40px; justify-self:end; font-size:16px; margin-top:0; border-radius:12px; }
+      .metrics { margin-top:14px; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; padding:10px 0 8px; border-top:1px solid #f0e3dc; border-bottom:1px solid #f0e3dc; }
+      .metrics div { min-height:46px; border-right:1px solid #eaded8; text-align:center; padding-left:0; }
+      .metrics div:last-child { border-right:0; }
+      .metrics span { font-size:13px; }
+      .metrics b { margin-top:5px; font-size:21px; }
+      .metrics small { font-size:14px; }
+      .team-foot { margin-top:11px; align-items:center; flex-direction:row; font-size:14px; }
+      .team-foot img { width:18px; height:18px; }
+      .team-foot div { margin-left:auto; }
+      .team-foot button { width:66px; height:34px; font-size:15px; }
       .recommend-card { grid-template-columns:74px 1fr; gap:12px; }
       .recommend-card .join { grid-column:1 / -1; width:120px; height:44px; justify-self:center; font-size:17px; }
       .recommend-card small { grid-column:1 / -1; text-align:center; font-size:13px; }
       .rec-metrics { grid-template-columns:1fr 1fr; }
       .rec-metrics span { font-size:13px; }
       .rec-metrics b { font-size:18px; }
-      .rule { font-size:15px; padding:14px 16px; grid-template-columns:32px minmax(0,1fr); }
+      .rule { display:grid; align-items:start; font-size:14px; line-height:1.45; padding:13px 15px; grid-template-columns:30px minmax(0,1fr); }
+      .rule img { width:30px; height:30px; }
       .rule button { grid-column:2; justify-self:start; margin-top:4px; }
+      .toast { bottom:84px; font-size:14px; }
+    }
+    @media (max-width:360px) {
+      .phone { padding-left:14px; padding-right:14px; }
+      .topbar { grid-template-columns:38px minmax(0,1fr) 58px; }
+      .title { font-size:25px; }
+      .manage { width:56px; height:36px; }
+      .summary { padding:16px 14px; }
+      .summary-title { font-size:16px; }
+      .summary-title img { width:32px; height:32px; }
+      .summary-number { font-size:34px; }
+      .section-head { gap:10px; }
+      .section-head h2 { font-size:23px; }
+      .sort,.all-leaders { font-size:13px; }
+      .team-card,.recommend-card { padding:13px 14px; }
+      .team-main { grid-template-columns:54px minmax(0,1fr); gap:10px; padding-right:0; }
+      .avatar,.recommend-card .avatar { width:54px; height:54px; }
+      .copy h3,.recommend-card .copy h3 { font-size:19px; }
+      .enter { grid-column:1 / -1; justify-self:center; width:104px; margin-top:4px; }
+      .metrics { grid-template-columns:repeat(2,1fr); }
+      .metrics div { padding-left:6px; text-align:left; border-right:0; }
+      .team-foot div { gap:10px; }
+      .rec-metrics { gap:8px; }
     }
   </style>
 </head>
@@ -301,6 +349,12 @@
 
     <section class="rule"><img src="my-teams-assets/icons/shield.svg" alt=""><span>温馨提示：退出小队不会影响已获得的证书，未结算的贡献将按规则处理。</span><button data-action="rules">查看规则说明 〉</button></section>
   </main>
+  <nav class="bottom">
+    <a class="nav" href="index.html"><img src="../kanzhong-redesigned-pages/04-mine-v2/icons/svg/home.svg" alt="">首页</a>
+    <a class="nav active" href="team.html" aria-current="page"><img src="../kanzhong-redesigned-pages/04-mine-v2/icons/svg/team-active.svg" alt="">小队</a>
+    <a class="nav" href="product.html"><img src="../kanzhong-redesigned-pages/04-mine-v2/icons/svg/bag.svg" alt="">产品</a>
+    <a class="nav" href="../kanzhong-redesigned-pages/04-mine-v2/design-source.html"><img src="../kanzhong-redesigned-pages/04-mine-v2/icons/svg/mine.svg" alt="">我的</a>
+  </nav>
   <div class="toast" id="toast">已更新</div>
   <script>
     const toast = document.getElementById('toast');
