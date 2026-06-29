@@ -3,104 +3,177 @@
     {
       "path": "pages/home/index",
       "style": {
-        "navigationStyle": "custom"
+        "navigationStyle": "default",
+        "navigationBarTitleText": "看中小队"
       }
     },
     {
       "path": "pages/team/index",
       "style": {
-        "navigationStyle": "custom"
+        "navigationStyle": "default",
+        "navigationBarTitleText": "小队"
+      }
+    },
+    {
+      "path": "pages/team-leaderboard/index",
+      "style": {
+        "navigationStyle": "default",
+        "navigationBarTitleText": "小队总榜"
       }
     },
     {
       "path": "pages/product/index",
       "style": {
-        "navigationStyle": "custom"
+        "navigationStyle": "default",
+        "navigationBarTitleText": "产品"
+      }
+    },
+    {
+      "path": "pages/product-leaderboard/index",
+      "style": {
+        "navigationStyle": "default",
+        "navigationBarTitleText": "产品贡献榜"
       }
     },
     {
       "path": "pages/mine/index",
       "style": {
-        "navigationStyle": "custom",
-        "disableScroll": false
+        "navigationStyle": "default",
+        "disableScroll": false,
+        "navigationBarTitleText": "我的"
+      }
+    },
+    {
+      "path": "pages/profile/index",
+      "style": {
+        "navigationStyle": "default",
+        "navigationBarTitleText": "个人资料"
+      }
+    },
+    {
+      "path": "pages/mine-tools/index",
+      "style": {
+        "navigationStyle": "default",
+        "navigationBarTitleText": "管理与记录"
       }
     },
     {
       "path": "pages/login/index",
       "style": {
-        "navigationStyle": "custom"
+        "navigationStyle": "default",
+        "navigationBarTitleText": "登录注册"
       }
     },
     {
       "path": "pages/agreement/index",
       "style": {
-        "navigationStyle": "custom"
+        "navigationStyle": "default",
+        "navigationBarTitleText": "协议政策"
       }
     },
     {
       "path": "pages/feedback/index",
       "style": {
-        "navigationStyle": "custom"
+        "navigationStyle": "default",
+        "navigationBarTitleText": "真实反馈"
       }
     },
     {
       "path": "pages/upload/index",
       "style": {
-        "navigationStyle": "custom"
+        "navigationStyle": "default",
+        "navigationBarTitleText": "上传实拍"
       }
     },
     {
       "path": "pages/recommend/index",
       "style": {
-        "navigationStyle": "custom"
+        "navigationStyle": "default",
+        "navigationBarTitleText": "推荐产品"
       }
     },
     {
       "path": "pages/certificates/index",
       "style": {
-        "navigationStyle": "custom"
+        "navigationStyle": "default",
+        "navigationBarTitleText": "荣誉证书"
+      }
+    },
+    {
+      "path": "pages/certificates/detail",
+      "style": {
+        "navigationStyle": "default",
+        "navigationBarTitleText": "我的证书"
       }
     },
     {
       "path": "pages/souvenir/index",
       "style": {
-        "navigationStyle": "custom"
+        "navigationStyle": "default",
+        "navigationBarTitleText": "纪念品领取"
       }
     },
     {
       "path": "pages/messages/index",
       "style": {
-        "navigationStyle": "custom"
+        "navigationStyle": "default",
+        "navigationBarTitleText": "消息中心"
       }
     },
     {
       "path": "pages/messages/detail",
       "style": {
-        "navigationStyle": "custom"
+        "navigationStyle": "default",
+        "navigationBarTitleText": "消息详情"
+      }
+    },
+    {
+      "path": "pages/records/index",
+      "style": {
+        "navigationStyle": "default",
+        "navigationBarTitleText": "我的记录"
       }
     },
     {
       "path": "pages/rules/index",
       "style": {
-        "navigationStyle": "custom"
+        "navigationStyle": "default",
+        "navigationBarTitleText": "规则说明"
       }
     },
     {
       "path": "pages/captain/index",
       "style": {
-        "navigationStyle": "custom"
+        "navigationStyle": "default",
+        "navigationBarTitleText": "队长后台"
       }
     },
     {
       "path": "pages/admin-teams/index",
       "style": {
-        "navigationStyle": "custom"
+        "navigationStyle": "default",
+        "navigationBarTitleText": "管理后台"
+      }
+    },
+    {
+      "path": "pages/admin-team-edit/index",
+      "style": {
+        "navigationStyle": "default",
+        "navigationBarTitleText": "编辑小队"
+      }
+    },
+    {
+      "path": "pages/admin-product-edit/index",
+      "style": {
+        "navigationStyle": "default",
+        "navigationBarTitleText": "产品管理"
       }
     },
     {
       "path": "pages/native-page/index",
       "style": {
-        "navigationStyle": "custom"
+        "navigationStyle": "default",
+        "navigationBarTitleText": "看中小队"
       }
     }
   ],
@@ -115,10 +188,6 @@
     "selectedColor": "#ef4f52",
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
-    "height": "72px",
-    "fontSize": "12px",
-    "iconWidth": "25px",
-    "spacing": "4px",
     "list": [
       {
         "pagePath": "pages/home/index",

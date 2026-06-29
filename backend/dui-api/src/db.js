@@ -18,8 +18,6 @@ const dbConfig = {
 
 export const pool = mysql.createPool(dbConfig);
 
-export const defaultUserId = Number(process.env.DEFAULT_USER_ID || 1);
-
 export async function query(sql, params = []) {
   const [rows] = await pool.execute(sql, params);
   return rows;

@@ -1,5 +1,5 @@
 <template>
-  <KzCard class="team-card">
+  <KzCard class="team-card" :class="{ joined: team.joined || team.role }">
     <view class="top">
       <image class="avatar" :src="avatar" mode="aspectFill" />
       <view class="main">
@@ -20,7 +20,7 @@
         <text class="strong">{{ Number(team.memberCount || 0) }}</text>
       </view>
       <view class="stat">
-        <text>活动产品</text>
+        <text>对外展示产品</text>
         <text class="strong">{{ Number(team.activeProducts || 0) }}/{{ Number(team.monthlyProductLimit || 10) }}</text>
       </view>
       <view class="stat">
@@ -52,7 +52,13 @@ defineEmits<{
 </script>
 
 <style scoped>
-.team-card { display: block; }
+:host { display: block; width: 100%; }
+.team-card { position: relative; display: block; width: 100%; overflow: hidden; }
+.team-card.joined {
+  border-color: #ffaaa5;
+  background: #fffaf8;
+  box-shadow: 0 12rpx 28rpx rgba(239, 79, 82, .1);
+}
 .top { display: flex; gap: 18rpx; align-items: center; }
 .avatar { width: 104rpx; height: 104rpx; border-radius: 50%; flex: 0 0 auto; }
 .main { min-width: 0; flex: 1; }
@@ -64,4 +70,9 @@ defineEmits<{
 .strong { display: block; margin-top: 8rpx; color: #321f18; font-size: 30rpx; font-weight: 950; }
 .red { color: #ef4f52; }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 16rpx; margin-top: 22rpx; }
+.team-card.joined .primary-btn {
+  background: #fff0ef;
+  color: #ef4f52;
+  box-shadow: none;
+}
 </style>

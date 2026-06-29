@@ -11,7 +11,6 @@ INSERT INTO teams (id, name, slogan, leader_user_id, bonus_pool, monthly_product
 VALUES
   (1, '小凤小队', '一起推荐好物，认真反馈拿认可', 1, 5000, 10, 128, 128, 12, 1),
   (2, '娜姐小队', '分享真实体验，选出值得买的好物', 1, 4200, 10, 142, 142, 18, 0),
-  (3, '红姐小队', '认真种草，把好产品推荐给更多人', 1, 3500, 10, 98, 98, 24, 0),
   (4, '金哥小队', '一起发现靠谱好物', 1, 4500, 10, 96, 96, 16, 0),
   (5, '胖阿姨小队', '认真选品，把家用好物讲明白', 1, 3800, 10, 110, 110, 21, 0),
   (6, '周阿姨小队', '家常体验真实说，靠谱好物一起挑', 1, 3600, 10, 85, 85, 26, 0),
@@ -31,8 +30,7 @@ ON DUPLICATE KEY UPDATE
 INSERT INTO team_members (user_id, team_id, role, contribution, ranking, active_products, pinned)
 VALUES
   (1, 1, 'leader', 128, 12, 6, 1),
-  (1, 2, 'leader', 96, 18, 5, 0),
-  (1, 3, 'member', 62, 24, 6, 0)
+  (1, 2, 'leader', 96, 18, 5, 0)
 ON DUPLICATE KEY UPDATE
   role = VALUES(role),
   contribution = VALUES(contribution),
@@ -58,7 +56,7 @@ ON DUPLICATE KEY UPDATE
 
 INSERT INTO addresses (id, user_id, receiver_name, phone, province, city, district, detail, poi_name, longitude, latitude, label, is_default)
 VALUES
-  (1, 1, '徐先生', '18028791588', '广东省', '深圳市', '宝安区', '创科路 1 号看中小队体验点', '深圳市宝安区人民政府', 113.8975800, 22.5658200, '家', 1)
+  (1, 1, '示例用户', '18800000001', '广东省', '深圳市', '南山区', '示例路 1 号看中小队体验点', '看中小队体验点', 113.9300000, 22.5400000, '家', 1)
 ON DUPLICATE KEY UPDATE
   receiver_name = VALUES(receiver_name),
   phone = VALUES(phone),

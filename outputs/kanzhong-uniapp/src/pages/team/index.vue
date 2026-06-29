@@ -4,40 +4,54 @@
       <button class="home-btn" @tap="go('/pages/home/index')">
         <image src="/static/legacy/team-assets/icons/home.svg" mode="aspectFit" />
       </button>
-      <button class="team-switch" @tap="tab = 'switch'">
+      <view class="team-switch" data-testid="team-switch-pill" @click.stop="openTeamSwitcher()">
         <text>{{ activeTeam?.name || '小凤小队' }}</text>
-        <text class="down">⌄</text>
-      </button>
-      <button class="switch-link" @tap="tab = 'switch'">
+        <view class="down" />
+      </view>
+      <view class="switch-link" data-testid="team-switch-link" @click.stop="openTeamSwitcher()">
         <image src="/static/legacy/team-assets/icons/swap.svg" mode="aspectFit" />
         <text>切换小队</text>
-      </button>
+      </view>
       <button class="icon-btn" @tap="go('/pages/messages/index')">
         <image src="/static/legacy/team-assets/icons/bell.svg" mode="aspectFit" />
-        <text class="badge">3</text>
       </button>
-      <button class="icon-btn" @tap="go('/pages/captain/index')">
+      <button v-if="canManageActiveTeam" class="icon-btn" @tap="go('/pages/captain/index')">
         <image src="/static/legacy/team-assets/icons/share.svg" mode="aspectFit" />
       </button>
     </view>
 
-    <view class="joined-card">
+      <view class="joined-card">
       <view class="joined-head">
         <text>已加入 <b>{{ joinedTeams.length }}</b> 个小队</text>
-        <button @tap="tab = 'joined'">管理我的小队 〉</button>
+        <button @tap="toggleJoinedList()">{{ tab === 'joined' ? '收起管理' : '管理我的小队 〉' }}</button>
       </view>
       <view class="joined-row">
-        <view v-for="(team, index) in joinedTeams.slice(0, 3)" :key="team.id" class="mini-team" @tap="activeTeam = team">
-          <image :src="teamAvatar(index)" mode="aspectFill" />
+        <view v-for="(team, index) in orderedJoinedTeams.slice(0, 3)" :key="team.id" class="mini-team" @tap="selectTeam(team)">
+          <image :src="teamAvatar(team, index)" mode="aspectFill" />
           <text>{{ shortName(team.name) }}</text>
           <text v-if="activeTeam?.id === team.id" class="check">✓</text>
         </view>
-        <button class="switch-btn" @tap="tab = 'switch'">切换</button>
+        <button class="switch-btn" @tap="openTeamSwitcher()">切换</button>
+      </view>
+      <view v-if="tab === 'joined'" class="manage-list">
+        <view v-for="(team, index) in orderedJoinedTeams" :key="team.id" class="manage-row" :class="{ active: activeTeam?.id === team.id }">
+          <image :src="teamAvatar(team, index)" mode="aspectFill" />
+          <view class="manage-copy" @tap="selectTeam(team)">
+            <text>{{ team.name }}</text>
+            <text>{{ team.role === 'leader' ? '队长小队' : `贡献 ${Number(team.contribution || 0)}` }}</text>
+          </view>
+          <button v-if="team.role === 'leader'" class="small-btn muted" @tap="go('/pages/captain/index?tab=settings')">管理</button>
+          <button v-else class="small-btn danger" @tap="leave(team)">退出</button>
+        </view>
+        <view v-if="!joinedTeams.length" class="empty-panel">
+          <text>你还没有加入小队</text>
+          <button @tap="go('/pages/home/index')">去选择小队</button>
+        </view>
       </view>
     </view>
 
     <view v-if="activeTeam" class="team-hero">
-      <image class="leader" src="/static/legacy/team-assets/images/leader-xiaofeng-large.png" mode="aspectFill" />
+      <image class="leader" :src="teamHeroAvatar(activeTeam)" mode="aspectFill" />
       <view class="hero-main">
         <view class="hero-title-row">
           <text class="hero-title">{{ activeTeam.name }}</text>
@@ -45,7 +59,7 @@
         </view>
         <text class="hero-sub">{{ activeTeam.slogan || '一起推荐好物，认真反馈拿认可' }}</text>
       </view>
-      <button class="settings" @tap="go('/pages/captain/index?tab=settings')">
+      <button v-if="canManageActiveTeam" class="settings" @tap="go('/pages/captain/index?tab=settings')">
         <image src="/static/legacy/team-assets/icons/settings.svg" mode="aspectFit" />
         <text>小队设置 〉</text>
       </button>
@@ -53,12 +67,12 @@
         <view class="hero-stat">
           <image src="/static/legacy/team-assets/icons/stat-bonus.svg" mode="aspectFit" />
           <text>本月总奖金</text>
-          <b class="red">¥8,000</b>
+          <b class="red">¥{{ Number(activeTeam.bonusPool || 0).toFixed(0) }}</b>
         </view>
         <view class="hero-stat">
           <image src="/static/legacy/team-assets/icons/stat-bag.svg" mode="aspectFit" />
-          <text>活动产品</text>
-          <b>{{ Number(activeTeam.activeProducts || 8) }}/10</b>
+          <text>对外展示产品</text>
+          <b>{{ Number(activeTeam.activeProducts || 0) }}/{{ teamMonthlyProductLimit }}</b>
         </view>
         <view class="hero-stat">
           <image src="/static/legacy/team-assets/icons/stat-members.svg" mode="aspectFit" />
@@ -68,7 +82,7 @@
         <view class="hero-stat">
           <image src="/static/legacy/team-assets/icons/stat-crown.svg" mode="aspectFit" />
           <text>我的排名</text>
-          <b>{{ activeTeam.ranking || 12 }}</b>
+          <b>{{ activeTeam.ranking || '-' }}</b>
         </view>
       </view>
       <view class="hero-foot">
@@ -78,15 +92,15 @@
     </view>
 
     <view class="action-row">
-      <button class="action-card" @tap="go('/pages/recommend/index')">
+      <button class="action-card" @tap="go(`/pages/recommend/index?teamId=${activeTeam?.id || ''}`)">
         <view class="action-icon red"><image src="/static/legacy/team-assets/icons/plus.svg" mode="aspectFit" /></view>
         <view class="action-copy"><text class="action-title">推荐产品</text><text class="action-sub">分享正在用的好物</text></view>
       </button>
-      <button class="action-card" @tap="go('/pages/feedback/index')">
+      <button class="action-card" @tap="goTeamFeedback()">
         <view class="action-icon orange"><image src="/static/legacy/team-assets/icons/pencil.svg" mode="aspectFit" /></view>
         <view class="action-copy"><text class="action-title">写真反馈</text><text class="action-sub">真实体验很重要</text></view>
       </button>
-      <button class="action-card" @tap="go('/pages/product/index?tab=rank')">
+      <button class="action-card" @tap="go(`/pages/team-leaderboard/index?teamId=${activeTeam?.id || 1}`)">
         <view class="action-icon purple"><image src="/static/legacy/team-assets/icons/chart.svg" mode="aspectFit" /></view>
         <view class="action-copy"><text class="action-title">看总榜</text><text class="action-sub">看看大家的贡献</text></view>
       </button>
@@ -95,20 +109,20 @@
     <view class="souvenir" @tap="go('/pages/souvenir/index')">
       <view class="souvenir-copy">
         <text class="gift">🎁 本月小队纪念品</text>
-        <text class="souvenir-title">小凤暖心纪念杯 <b>限量30份</b></text>
-        <text class="souvenir-sub">真实反馈 + 产品实拍 可申请领取</text>
+        <text class="souvenir-title">{{ currentSouvenir?.name || '小队纪念品' }} <b>限量{{ currentSouvenir?.quotaTotal || 0 }}份</b></text>
+        <text class="souvenir-sub">{{ currentSouvenir?.description || '完成真实条件后可申请领取' }}</text>
         <button>查看领取条件 〉</button>
       </view>
-      <image src="/static/legacy/team-assets/images/souvenir-cup.png" mode="aspectFit" />
+      <image :src="normalizeImageUrl(currentSouvenir?.imageUrl, '/static/legacy/team-assets/images/souvenir-cup.png')" mode="aspectFit" />
     </view>
 
     <view class="products">
-      <view class="list-head">
-        <text>本月活动产品 <b>(8/10)</b></text>
+        <view class="list-head">
+        <text>对外展示产品 <b>({{ teamProducts.length }}/{{ teamMonthlyProductLimit }})</b></text>
         <button @tap="go('/pages/product/index')">全部产品 〉</button>
       </view>
-      <view v-for="(product, index) in products" :key="product.id" class="product-row">
-        <image :src="productImage(index)" mode="aspectFill" />
+      <view v-for="(product, index) in teamProducts" :key="product.id" class="product-row">
+        <image :src="productImage(product, index)" mode="aspectFill" />
         <view class="product-copy">
           <text class="product-name">{{ product.name }}</text>
           <text class="product-pool">产品榜奖金池 <b>¥{{ Number(product.bonusPool || 0).toFixed(0) }}</b></text>
@@ -116,9 +130,13 @@
         </view>
         <view class="product-actions">
           <text class="status" :class="product.status">{{ statusText(product.status) }}</text>
-          <button class="join-product" @tap="go(`/pages/feedback/index?productId=${product.id}`)">参与</button>
-          <button class="rank-btn" @tap="go('/pages/product/index?tab=rank')">看榜</button>
+          <button class="join-product" @tap="joinProductFeedback(product)">参与</button>
+          <button class="rank-btn" @tap="go(`/pages/product-leaderboard/index?productId=${product.id}`)">看榜</button>
         </view>
+      </view>
+      <view v-if="!teamProducts.length" class="empty-products">
+        <text>当前小队暂无对外展示产品</text>
+        <button @tap="go(`/pages/recommend/index?teamId=${activeTeam?.id || ''}`)">推荐产品</button>
       </view>
     </view>
 
@@ -126,13 +144,9 @@
       <image src="/static/legacy/team-assets/images/cert-medal.png" mode="aspectFit" />
       <view class="cert-copy">
         <text>真实体验官证书 ⓘ</text>
-        <text>再完成 <b>2</b> 条真实反馈即可申请证书</text>
+        <text>完成真实反馈和实拍上传后解锁证书</text>
       </view>
-      <view class="progress">
-        <text>1/3</text>
-        <view><i /></view>
-      </view>
-      <button @tap="go('/pages/feedback/index')">去完成</button>
+      <button @tap="goTeamFeedback()">去完成</button>
     </view>
 
   </view>
@@ -141,38 +155,80 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { onLoad, onShow } from '@dcloudio/uni-app'
-import { getProducts, getTeams, type Product, type Team } from '../../api/dui'
-import { toast } from '../../utils/nativeData'
+import { getProducts, getSouvenirCurrent, getTeams, joinProduct, joinTeam, leaveTeam, type Product, type SouvenirClaim, type Team } from '../../api/dui'
+import { ApiError } from '../../api/request'
+import { normalizeImageUrl, requireLogin, toast } from '../../utils/nativeData'
 
 const teams = ref<Team[]>([])
 const products = ref<Product[]>([])
+const currentSouvenir = ref<SouvenirClaim | null>(null)
 const activeTeam = ref<Team | null>(null)
-const tab = ref<'joined' | 'switch'>('joined')
+const tab = ref<'summary' | 'joined'>('summary')
+const MONTHLY_PRODUCT_LIMIT_DEFAULT = 10
 
 onLoad((query) => {
-  if (query?.tab === 'switch') tab.value = 'switch'
+  if (query?.tab === 'switch') tab.value = 'joined'
+  if (query?.tab === 'joined' || query?.tab === 'mine') tab.value = 'joined'
 })
 onShow(load)
 
 const joinedTeams = computed(() => teams.value.filter(team => Number(team.joined) === 1 || Boolean(team.role)))
+const orderedJoinedTeams = computed(() => {
+  const currentId = Number(activeTeam.value?.id || 0)
+  if (!currentId) return joinedTeams.value
+  const current = joinedTeams.value.find(team => Number(team.id) === currentId)
+  if (!current) return joinedTeams.value
+  return [current, ...joinedTeams.value.filter(team => Number(team.id) !== currentId)]
+})
+const canManageActiveTeam = computed(() => activeTeam.value?.role === 'leader')
+const teamProducts = computed(() => {
+  if (!activeTeam.value) return products.value
+  return products.value
+    .filter(product => Number(product.currentTeamId || 0) === Number(activeTeam.value?.id || 0))
+    .filter((product) => isTeamActiveProduct(product))
+    .slice(0, teamMonthlyProductLimit.value)
+})
+const teamMonthlyProductLimit = computed(() => {
+  const raw = Number(activeTeam.value?.monthlyProductLimit || MONTHLY_PRODUCT_LIMIT_DEFAULT)
+  if (!Number.isFinite(raw)) return MONTHLY_PRODUCT_LIMIT_DEFAULT
+  return Math.min(10, Math.max(1, Math.trunc(raw)))
+})
 
 async function load() {
   try {
+    applyPendingTab()
     const [teamRows, productRows] = await Promise.all([getTeams(), getProducts()])
     teams.value = teamRows
     products.value = productRows
-    activeTeam.value = activeTeam.value || joinedTeams.value[0] || teamRows[0] || null
-  } catch {
-    toast('小队加载失败')
+    const currentId = activeTeam.value?.id || 0
+    activeTeam.value = teamRows.find(team => team.id === currentId) || joinedTeams.value[0] || teamRows[0] || null
+    currentSouvenir.value = await getSouvenirCurrent(activeTeam.value?.id)
+  } catch (error) {
+    if (error instanceof ApiError && error.statusCode === 401) requireLogin('/pages/team/index')
+    else toast('小队加载失败')
   }
 }
 
-function teamAvatar(index: number) {
-  return ['/static/legacy/team-assets/images/avatar-xiaofeng.png', '/static/legacy/team-assets/images/avatar-najie.png', '/static/legacy/team-assets/images/avatar-hongjie.png'][index % 3]
+function applyPendingTab() {
+  const pending = uni.getStorageSync('kanzhongPendingTeamTab')
+  if (pending === 'switch' || pending === 'joined') {
+    tab.value = 'joined'
+    uni.removeStorageSync('kanzhongPendingTeamTab')
+  }
 }
 
-function productImage(index: number) {
-  return ['/static/legacy/team-assets/images/product-shampoo.png', '/static/legacy/team-assets/images/product-kettle.png', '/static/legacy/team-assets/images/product-cream.png'][index % 3]
+function teamAvatar(team: Team, index: number) {
+  const fallback = ['/static/legacy/team-assets/images/avatar-xiaofeng.png', '/static/legacy/team-assets/images/avatar-najie.png', '/static/legacy/team-assets/images/avatar-hongjie.png'][index % 3]
+  return normalizeImageUrl(team.avatarUrl, fallback)
+}
+
+function teamHeroAvatar(team?: Team | null) {
+  return normalizeImageUrl(team?.avatarUrl, '/static/legacy/team-assets/images/leader-xiaofeng-large.png')
+}
+
+function productImage(product: Product, index: number) {
+  const fallback = ['/static/legacy/team-assets/images/product-shampoo.png', '/static/legacy/team-assets/images/product-kettle.png', '/static/legacy/team-assets/images/product-cream.png'][index % 3]
+  return normalizeImageUrl(product.imageUrl, fallback)
 }
 
 function shortName(name: string) {
@@ -181,8 +237,101 @@ function shortName(name: string) {
 
 function statusText(status?: string) {
   if (status === 'price_voting') return '价格投票中'
-  if (status === 'live_preview') return '直播预告 6月28日 20:00'
+  if (status === 'live_preview') return '直播预告'
   return '征集中'
+}
+
+function isTeamActiveProduct(product: Product) {
+  if (product.status !== 'active') return false
+  if (product.isFeatured !== undefined && Number(product.isFeatured) === 0) return false
+  return true
+}
+
+function isJoined(team: Team) {
+  return Number(team.joined) === 1 || Boolean(team.role)
+}
+
+function selectTeam(team: Team) {
+  activeTeam.value = team
+  tab.value = 'joined'
+}
+
+function openTeamSwitcher() {
+  toggleJoinedList()
+}
+
+function toggleJoinedList() {
+  tab.value = tab.value === 'joined' ? 'summary' : 'joined'
+}
+
+async function join(team: Team) {
+  try {
+    await joinTeam(team.id)
+    const joinedTeam = markTeamMembership(team.id, true)
+    toast('已加入小队')
+    activeTeam.value = joinedTeam || team
+    tab.value = 'joined'
+  } catch (error) {
+    if (error instanceof ApiError && error.statusCode === 401) requireLogin('/pages/team/index')
+    else toast(error instanceof ApiError && error.message ? error.message : '加入失败')
+  }
+}
+
+function markTeamMembership(teamId: number, joined: boolean) {
+  let updatedTeam: Team | null = null
+  teams.value = teams.value.map((item) => {
+    if (Number(item.id) !== Number(teamId)) return item
+    const alreadyJoined = isJoined(item)
+    updatedTeam = {
+      ...item,
+      joined: joined ? 1 : 0,
+      role: joined ? item.role || 'member' : '',
+      memberCount: Math.max(0, Number(item.memberCount || 0) + (joined && !alreadyJoined ? 1 : !joined && alreadyJoined ? -1 : 0))
+    }
+    return updatedTeam
+  })
+  return updatedTeam
+}
+
+async function joinProductFeedback(product: Product) {
+  const url = `/pages/feedback/index?productId=${product.id}`
+  try {
+    await joinProduct(product.id, 'join')
+    go(url)
+  } catch (error) {
+    if (error instanceof ApiError && error.statusCode === 401) requireLogin(url)
+    else toast(error instanceof ApiError && error.message ? error.message : '操作失败')
+  }
+}
+
+function goTeamFeedback() {
+  const product = teamProducts.value[0]
+  if (product) {
+    joinProductFeedback(product)
+    return
+  }
+  go('/pages/feedback/index')
+}
+
+function leave(team: Team) {
+  uni.showModal({
+    title: '退出小队',
+    content: `确定退出${team.name}吗？退出后将不再显示该小队身份。`,
+    confirmText: '退出',
+    confirmColor: '#ef4f52',
+    success: async (res) => {
+      if (!res.confirm) return
+      try {
+        await leaveTeam(team.id)
+        const nextTeam = markTeamMembership(team.id, false)
+        toast('已退出小队')
+        if (activeTeam.value?.id === team.id) activeTeam.value = nextTeam
+      } catch (error) {
+        if (error instanceof ApiError && error.statusCode === 401) requireLogin('/pages/team/index')
+        else toast(error instanceof ApiError && error.message ? error.message : '退出失败')
+      }
+    }
+  })
 }
 
 function go(url: string) {
@@ -212,6 +361,8 @@ function stripQuery(url: string) {
 }
 
 .top-nav {
+  position: relative;
+  z-index: 12;
   display: grid;
   grid-template-columns: 54rpx minmax(142rpx, 176rpx) minmax(0, 1fr) 54rpx 54rpx;
   align-items: center;
@@ -248,8 +399,8 @@ function stripQuery(url: string) {
   background: #fff6f4;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8rpx;
+  justify-content: center;
+  gap: 6rpx;
   font-size: 25rpx;
   font-weight: 900;
   box-sizing: border-box;
@@ -266,7 +417,12 @@ function stripQuery(url: string) {
 
 .team-switch .down {
   flex: 0 0 auto;
-  line-height: 1;
+  width: 13rpx;
+  height: 13rpx;
+  border-right: 3rpx solid currentColor;
+  border-bottom: 3rpx solid currentColor;
+  transform: translateY(-2rpx) rotate(45deg);
+  box-sizing: border-box;
 }
 
 .switch-link {
@@ -386,6 +542,124 @@ function stripQuery(url: string) {
   color: #fff;
   font-size: 30rpx;
   font-weight: 900;
+}
+
+.manage-list {
+  margin-top: 18rpx;
+  display: grid;
+  gap: 12rpx;
+}
+
+.manage-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 72rpx minmax(0, 1fr) 118rpx;
+  gap: 14rpx;
+  align-items: center;
+  padding: 14rpx;
+  border: 1rpx solid #f0ded6;
+  border-radius: 16rpx;
+  background: #fffaf6;
+  overflow: hidden;
+}
+
+.manage-row.active {
+  border-color: #ffaaa5;
+  background: #fff3f1;
+}
+
+.manage-row.joined {
+  border-color: #ff9f9b;
+  background: #fff7f5;
+}
+
+.manage-row image {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: #f6ede8;
+}
+
+.manage-copy {
+  min-width: 0;
+}
+
+.manage-copy text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manage-copy text:first-child {
+  color: #2d1710;
+  font-size: 28rpx;
+  font-weight: 950;
+}
+
+.manage-copy text:last-child {
+  margin-top: 6rpx;
+  color: #756962;
+  font-size: 22rpx;
+}
+
+.small-btn {
+  width: 118rpx;
+  height: 56rpx;
+  border-radius: 999rpx;
+  font-size: 23rpx;
+  font-weight: 900;
+  line-height: 56rpx;
+}
+
+.small-btn::after {
+  border: 0;
+}
+
+.small-btn.primary {
+  background: #ef4f52;
+  color: #fff;
+}
+
+.small-btn.muted {
+  background: #fff0ef;
+  color: #ef4f52;
+  border: 1rpx solid #ffb8b4;
+}
+
+.small-btn.danger {
+  background: #fff0ef;
+  color: #ef4f52;
+}
+
+.empty-panel,
+.empty-products {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 20rpx;
+  border-radius: 16rpx;
+  background: #fff8f3;
+  color: #756962;
+  font-size: 25rpx;
+}
+
+.empty-panel button,
+.empty-products button {
+  flex: 0 0 170rpx;
+  height: 56rpx;
+  border-radius: 999rpx;
+  background: #fff0ef;
+  color: #ef4f52;
+  font-size: 23rpx;
+  font-weight: 900;
+  line-height: 56rpx;
+}
+
+.empty-panel button::after,
+.empty-products button::after {
+  border: 0;
 }
 
 .team-hero {
@@ -674,6 +948,7 @@ function stripQuery(url: string) {
   width: 240rpx;
   height: 188rpx;
   border-radius: 10rpx;
+  pointer-events: none;
 }
 
 .products {
@@ -773,11 +1048,13 @@ function stripQuery(url: string) {
   width: 132rpx;
   min-height: 44rpx;
   padding: 0 14rpx;
+  box-sizing: border-box;
   border-radius: 10rpx;
   background: #e9f7e4;
   color: #29933b;
   display: flex;
   align-items: center;
+  justify-content: center;
   font-size: 22rpx;
   overflow: hidden;
   white-space: nowrap;

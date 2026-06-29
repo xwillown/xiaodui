@@ -1,7 +1,7 @@
 <template>
   <view class="uploader">
     <view class="upload-grid">
-      <button class="upload" :disabled="uploading" @tap="chooseImages">
+      <button class="upload" :disabled="uploading" @tap="chooseImages()">
         <text>{{ uploading ? '上传中...' : label }}</text>
       </button>
     </view>
@@ -85,7 +85,7 @@ function chooseImages() {
         emit('update:modelValue', [...props.modelValue, ...uploaded].slice(0, props.max))
       } catch (error) {
         if (error instanceof ApiError && error.statusCode === 401) requireLogin()
-        else toast('图片上传失败')
+        else toast(error instanceof ApiError && error.message ? error.message : '图片上传失败')
       } finally {
         uni.hideLoading()
         uploading.value = false
@@ -100,10 +100,16 @@ function remove(src: string) {
 </script>
 
 <style scoped>
+:host {
+  display: block;
+  width: 100%;
+}
+
 .uploader {
+  width: 100%;
   display: grid;
-  gap: 14rpx;
-  padding: 14rpx;
+  gap: 18rpx;
+  padding: 18rpx;
   border: 1rpx solid #f2d7d0;
   border-radius: 24rpx;
   background: #fffafa;
@@ -116,7 +122,7 @@ function remove(src: string) {
 
 .upload {
   min-width: 0;
-  height: 118rpx;
+  height: 132rpx;
   padding: 0;
   border-radius: 20rpx;
   border: 2rpx dashed #efb5ad;

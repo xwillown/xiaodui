@@ -15,6 +15,7 @@ const map: Record<string, { label: string; tone: string }> = {
   approved: { label: '已通过', tone: 'green' },
   rejected: { label: '已驳回', tone: 'gray' },
   supplement: { label: '需补充', tone: 'purple' },
+  shipped: { label: '已发放', tone: 'green' },
   progressing: { label: '进行中', tone: 'orange' },
   unlocked: { label: '已获得', tone: 'green' },
   locked: { label: '待解锁', tone: 'gray' }

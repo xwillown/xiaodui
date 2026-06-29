@@ -52,6 +52,12 @@ async function tableExists(db, table) {
   return rows.length > 0;
 }
 
+async function tableHasRows(db, table) {
+  if (!(await tableExists(db, table))) return false;
+  const [[row]] = await db.query(`SELECT COUNT(*) AS count FROM ${quoteIdentifier(table)}`);
+  return Number(row?.count || 0) > 0;
+}
+
 async function addColumn(db, table, column, ddl) {
   if ((await tableExists(db, table)) && !(await columnExists(db, table, column))) {
     await db.query(`ALTER TABLE ${quoteIdentifier(table)} ADD COLUMN ${ddl}`);
@@ -71,6 +77,7 @@ async function migrateExistingTables(db) {
   await addColumn(db, 'users', 'last_login_at', 'last_login_at TIMESTAMP NULL DEFAULT NULL AFTER status');
   await addIndex(db, 'users', 'idx_users_role', 'INDEX idx_users_role (role)');
   await addIndex(db, 'users', 'idx_users_level', 'INDEX idx_users_level (member_level_id)');
+  await addColumn(db, 'teams', 'avatar_url', 'avatar_url VARCHAR(500) DEFAULT NULL AFTER name');
   await addColumn(db, 'product_feedback', 'proof_urls', 'proof_urls JSON DEFAULT NULL AFTER image_urls');
   await addColumn(db, 'product_feedback', 'review_note', 'review_note VARCHAR(500) DEFAULT NULL AFTER status');
   await addColumn(db, 'product_feedback', 'reviewed_by', 'reviewed_by BIGINT DEFAULT NULL AFTER review_note');
@@ -79,6 +86,7 @@ async function migrateExistingTables(db) {
   await addColumn(db, 'certificates', 'team_id', 'team_id BIGINT DEFAULT NULL AFTER user_id');
   await addColumn(db, 'certificates', 'description', 'description VARCHAR(255) DEFAULT NULL AFTER title');
   await addColumn(db, 'certificates', 'issued_at', 'issued_at TIMESTAMP NULL DEFAULT NULL AFTER status');
+  await addColumn(db, 'products', 'is_featured', 'is_featured TINYINT(1) NOT NULL DEFAULT 1 AFTER status');
   if (await tableExists(db, 'auth_sessions')) {
     await db.query('ALTER TABLE auth_sessions MODIFY expires_at DATETIME NOT NULL');
   }
@@ -133,9 +141,30 @@ async function seedAuth(db) {
   const [[memberLevel]] = await db.query('SELECT id FROM member_levels WHERE code = ? LIMIT 1', ['bronze']);
 
   const accounts = [
-    [1, '小雨滴', '18000000001', 'captain', captainLevel.id, 'KzCaptain001'],
-    [2, '平台管理员', '18800000000', 'admin', adminLevel.id, 'KzAdmin001'],
-    [3, '体验会员', '18800000001', 'member', memberLevel.id, 'KzMember001']
+    [
+      1,
+      process.env.DEFAULT_CAPTAIN_NICKNAME || '示例队长',
+      process.env.DEFAULT_CAPTAIN_USERNAME || 'captain',
+      'captain',
+      captainLevel.id,
+      process.env.DEFAULT_CAPTAIN_PASSWORD || 'ChangeCaptain123'
+    ],
+    [
+      2,
+      process.env.DEFAULT_ADMIN_NICKNAME || '平台管理员',
+      process.env.DEFAULT_ADMIN_USERNAME || 'admin',
+      'admin',
+      adminLevel.id,
+      process.env.DEFAULT_ADMIN_PASSWORD || 'ChangeAdmin123'
+    ],
+    [
+      3,
+      process.env.DEFAULT_MEMBER_NICKNAME || '体验会员',
+      process.env.DEFAULT_MEMBER_USERNAME || 'member',
+      'member',
+      memberLevel.id,
+      process.env.DEFAULT_MEMBER_PASSWORD || 'ChangeMember123'
+    ]
   ];
 
   for (const [id, nickname, phone, role, levelId, password] of accounts) {
@@ -199,8 +228,10 @@ async function run() {
 
   await migrateExistingTables(db);
 
-  for (const sql of statements('seed.sql')) {
-    await db.query(sql);
+  if (!(await tableHasRows(db, 'teams'))) {
+    for (const sql of statements('seed.sql')) {
+      await db.query(sql);
+    }
   }
 
   await seedAuth(db);

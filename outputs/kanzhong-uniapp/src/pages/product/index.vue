@@ -2,51 +2,73 @@
   <view class="product-page">
     <view class="topbar">
       <button class="back" @tap="go('/pages/home/index')">‹</button>
-      <text class="page-title">{{ featured?.name || '活动产品' }}</text>
+    <text class="page-title">{{ featured?.name || '对外展示产品' }}</text>
       <button class="team-pill" @tap="go('/pages/team/index')">
-        <text>小凤小队</text>
-        <image src="/static/legacy/product-assets/images/team-avatar.png" mode="aspectFill" />
+        <text>{{ featured?.teamName || '所属小队' }}</text>
+        <image :src="teamAvatar(featured)" mode="aspectFill" />
       </button>
     </view>
 
     <view v-if="featured" class="product-hero">
-      <image class="main-photo" :src="productImage(0)" mode="aspectFill" />
+      <view class="visual-column">
+        <view class="photo-shell" :class="{ linked: featured.sourceUrl }" @tap="openProductLink()">
+          <image class="main-photo" :src="productImage(featured)" mode="aspectFill" />
+          <view class="photo-badge">{{ statusText(featured.status) }}</view>
+        </view>
+      </view>
       <view class="hero-info">
-        <text class="status">{{ statusText(featured.status) }}</text>
-        <text class="hero-name">{{ featured.name }}</text>
-        <text class="subtitle">{{ featured.subtitle }}</text>
+        <view v-if="featured.brandName || featured.brandLogoUrl" class="brand-strip">
+          <view class="brand-logo-box">
+            <image v-if="featured.brandLogoUrl" :src="brandLogo(featured)" mode="aspectFit" />
+            <text v-else>{{ brandInitial(featured.brandName) }}</text>
+          </view>
+          <view class="brand-copy">
+            <text>品牌</text>
+            <text>{{ featured.brandName || '品牌产品' }}</text>
+          </view>
+        </view>
+        <view class="product-metrics">
+          <view>
+            <text>{{ Number(featured.participants || 0) }}</text>
+            <text>人参与</text>
+          </view>
+          <view>
+            <text>{{ Number(featured.wantCount || 0) }}</text>
+            <text>人想买</text>
+          </view>
+          <view>
+            <text>{{ Number(featured.feedbackCount || 0) }}</text>
+            <text>真实反馈</text>
+          </view>
+        </view>
         <view class="faces">
           <image v-for="src in faceImages" :key="src" :src="src" mode="aspectFill" />
-          <text>{{ Number(featured.participants || 0) }}人参与</text>
-        </view>
-        <view class="counts">
-          <text>♥ {{ Number(featured.wantCount || 0) }}人想买</text>
-          <text>☷ {{ Number(featured.feedbackCount || 0) }}条真实反馈</text>
+          <text>真实体验官正在参与</text>
         </view>
         <view class="bonus-box">
           <text>本产品榜奖金池</text>
-          <b>¥{{ Number(featured.bonusPool || 0).toLocaleString() }}</b>
+          <text class="bonus-amount">¥{{ Number(featured.bonusPool || 0).toLocaleString() }}</text>
           <image src="/static/legacy/product-assets/icons/bag.svg" mode="aspectFit" />
         </view>
       </view>
     </view>
 
     <view class="quick-panel">
-      <button @tap="handleWant">
+      <button @tap="handleWant()">
         <view class="circle red">♥</view>
         <view class="quick-copy">
           <text class="quick-title">我想买</text>
           <text class="quick-sub">{{ Number(featured?.wantCount || 0) }}人想买</text>
         </view>
       </button>
-      <button @tap="go(`/pages/feedback/index?productId=${featured?.id || 1}`)">
+      <button @tap="goProductAction('feedback')">
         <view class="circle green">✎</view>
         <view class="quick-copy">
           <text class="quick-title">写真反馈</text>
           <text class="quick-sub">分享使用感受</text>
         </view>
       </button>
-      <button @tap="go('/pages/upload/index')">
+      <button @tap="goProductAction('upload')">
         <view class="circle orange">▣</view>
         <view class="quick-copy">
           <text class="quick-title">上传实拍</text>
@@ -56,10 +78,13 @@
     </view>
 
     <view class="price-card">
-      <text class="card-title">你能接受的价格？ <b>（单选）</b></text>
+      <view class="card-title">
+        <text>你能接受的价格？</text>
+        <text class="title-note">（单选）</text>
+      </view>
       <view class="price-grid">
-        <button v-for="item in prices" :key="item.price" :class="{ active: selectedPrice === item.price }" @tap="selectedPrice = item.price">
-          <text>{{ item.price }}</text>
+        <button v-for="item in priceVotes" :key="item.option" :class="{ active: selectedPrice === item.option }" @tap="handlePriceVote(item.option)">
+          <text>{{ item.option }}</text>
           <text>{{ item.votes }}票</text>
         </button>
       </view>
@@ -72,43 +97,57 @@
     <view class="rank-card">
       <view class="rank-head">
         <text>产品贡献榜 TOP5</text>
-        <button @tap="go('/pages/native-page/index?key=product-leaderboard')">查看完整榜单 〉</button>
+        <button @tap="go(`/pages/product-leaderboard/index?productId=${featured?.id || 1}`)">查看完整榜单 〉</button>
       </view>
       <view class="rankers">
-        <view v-for="ranker in rankers" :key="ranker.name" class="ranker">
+        <view v-for="ranker in rankers" :key="ranker.userId || ranker.nickname" class="ranker">
           <view class="avatar-wrap">
             <text class="rank-crown">♛</text>
-            <image :src="ranker.avatar" mode="aspectFill" />
-            <text class="rank-mark">{{ ranker.rank }}</text>
+            <image :src="normalizeImageUrl(ranker.avatarUrl, rankAvatar(ranker.ranking))" mode="aspectFill" />
+            <text class="rank-mark">{{ ranker.ranking }}</text>
           </view>
-          <text>{{ ranker.name }}</text>
-          <b>{{ ranker.score }}分</b>
+          <text>{{ ranker.nickname }}</text>
+          <text class="rank-score">{{ ranker.score }}分</text>
         </view>
       </view>
+      <view v-if="!rankers.length" class="empty-rank">暂无已审核贡献，提交反馈并通过后上榜。</view>
       <view class="my-rank">
-        <text>我的排名：第 <b>12</b> 名</text>
-        <text>我的贡献：<b>36</b> 分 〉</text>
+        <view class="my-rank-item">
+          <text>我的排名：</text>
+          <text class="my-rank-value">{{ myRank.ranking ? `第 ${myRank.ranking} 名` : '未上榜' }}</text>
+        </view>
+        <view class="my-rank-item">
+          <text>我的贡献：</text>
+          <text class="my-rank-value">{{ myRank.score || 0 }}</text>
+          <text> 分 〉</text>
+        </view>
       </view>
     </view>
 
     <view class="feedback-card">
       <view class="feedback-head">
-        <text>提交真实反馈 <b>（为大家提供真实参考）</b></text>
+        <view class="feedback-title">
+          <text>提交真实反馈</text>
+          <text class="title-note">（为大家提供真实参考）</text>
+        </view>
         <button @tap="go('/pages/certificates/index')">完成可领取证书 🏅</button>
       </view>
-      <view v-for="item in feedbackItems" :key="item.title" class="feedback-row" @tap="go(item.url)">
+      <view v-for="item in feedbackItems" :key="item.title" class="feedback-row" @tap="goFeedbackItem(item.url)">
         <view class="row-icon" :class="item.tone">{{ item.icon }}</view>
-        <text>{{ item.title }} <b v-if="item.required">*</b></text>
+        <view class="feedback-row-title">
+          <text>{{ item.title }}</text>
+          <text v-if="item.required" class="required-mark">*</text>
+        </view>
         <text>{{ item.desc }} 〉</text>
       </view>
     </view>
 
     <view class="cert-banner" @tap="go('/pages/certificates/index')">
-      <image src="/static/legacy/product-assets/images/certificate-banner.png" mode="aspectFill" />
-      <view>
-        <text>完成真实反馈可领取</text>
-        <b>真实体验官证书</b>
-        <text>为认真分享的你，颁发专属证书</text>
+      <image class="cert-art" src="/static/legacy/product-assets/images/certificate-banner.png" mode="aspectFit" />
+      <view class="cert-copy">
+        <text class="cert-kicker">完成真实反馈可领取</text>
+        <text class="cert-title">真实体验官证书</text>
+        <text class="cert-sub">为认真分享的你，颁发专属证书</text>
       </view>
     </view>
 
@@ -117,20 +156,17 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
-import { getProducts, joinProduct, type Product } from '../../api/dui'
+import { onLoad, onShow } from '@dcloudio/uni-app'
+import { getProductInsights, getProducts, joinProduct, voteProductPrice, type Product, type ProductInsights } from '../../api/dui'
 import { ApiError } from '../../api/request'
-import { requireLogin, toast } from '../../utils/nativeData'
+import { normalizeImageUrl, requireLogin, toast } from '../../utils/nativeData'
 
 const products = ref<Product[]>([])
-const selectedPrice = ref('79元内')
-
-const prices = [
-  { price: '69元内', votes: 68 },
-  { price: '79元内', votes: 112 },
-  { price: '99元内', votes: 39 },
-  { price: '看直播优惠', votes: 17 }
-]
+const selectedPrice = ref('')
+const selectedProductId = ref(0)
+const priceVotes = ref<ProductInsights['priceVotes']>([])
+const rankers = ref<ProductInsights['leaderboard']>([])
+const myRank = ref<ProductInsights['myRank']>({ ranking: 0, score: 0 })
 
 const faceImages = [
   '/static/legacy/product-assets/images/user-1.png',
@@ -140,41 +176,107 @@ const faceImages = [
   '/static/legacy/product-assets/images/user-5.png'
 ]
 
-const rankers = [
-  { rank: 1, name: '小雨滴', score: 128, avatar: '/static/legacy/product-assets/images/rank-1.png' },
-  { rank: 2, name: '花花', score: 96, avatar: '/static/legacy/product-assets/images/rank-2.png' },
-  { rank: 3, name: '小美', score: 78, avatar: '/static/legacy/product-assets/images/rank-3.png' },
-  { rank: 4, name: '阳光', score: 56, avatar: '/static/legacy/product-assets/images/rank-4.png' },
-  { rank: 5, name: '暖暖', score: 48, avatar: '/static/legacy/product-assets/images/rank-5.png' }
-]
-
 const feedbackItems = [
   { title: '用了多久', desc: '请选择使用时长', icon: '▣', tone: 'orange', required: true, url: '/pages/feedback/index' },
   { title: '喜欢哪里', desc: '说说你最喜欢的优点', icon: '♡', tone: 'green', required: true, url: '/pages/feedback/index' },
   { title: '不满意哪里', desc: '说说可以改进的地方', icon: '☹', tone: 'blue', required: false, url: '/pages/feedback/index' },
-  { title: '购物截图（选填）', desc: '上传后更容易通过认证', icon: '▧', tone: 'red', required: false, url: '/pages/upload/index' }
+  { title: '购物截图（选填）', desc: '上传后更容易通过认证', icon: '▧', tone: 'red', required: false, url: '/pages/feedback/index' }
 ]
 
+onLoad((query) => {
+  selectedProductId.value = Number(query?.productId || 0)
+})
 onShow(load)
 
-const featured = computed(() => products.value[0])
+const featured = computed(() => {
+  if (!selectedProductId.value) return products.value[0]
+  return products.value.find((product) => Number(product.id) === Number(selectedProductId.value)) || products.value[0]
+})
+
+function feedbackItemUrl(url: string) {
+  if (url.includes('/pages/upload/index')) return `/pages/upload/index?productId=${featured.value?.id || 1}`
+  if (url.includes('/pages/feedback/index')) return `/pages/feedback/index?productId=${featured.value?.id || 1}`
+  return url
+}
+
+function goFeedbackItem(url: string) {
+  const targetUrl = feedbackItemUrl(url)
+  if (targetUrl.includes('/pages/upload/index')) {
+    goProductAction('upload')
+    return
+  }
+  if (targetUrl.includes('/pages/feedback/index')) {
+    goProductAction('feedback')
+    return
+  }
+  go(targetUrl)
+}
 
 async function load() {
   try {
+    applyPendingProduct()
     products.value = await getProducts()
+    if (featured.value) await loadInsights()
   } catch {
     toast('产品加载失败')
   }
 }
 
-function productImage(index: number) {
-  return ['/static/legacy/product-assets/images/product-main.png'][index] || '/static/legacy/product-assets/images/product-main.png'
+function applyPendingProduct() {
+  const pending = Number(uni.getStorageSync('kanzhongPendingProductId') || 0)
+  if (pending) {
+    selectedProductId.value = pending
+    uni.removeStorageSync('kanzhongPendingProductId')
+  }
+}
+
+async function loadInsights() {
+  if (!featured.value) return
+  const data = await getProductInsights(featured.value.id)
+  priceVotes.value = data.priceVotes || []
+  selectedPrice.value = data.myPriceVote || ''
+  rankers.value = data.leaderboard || []
+  myRank.value = data.myRank || { ranking: 0, score: 0 }
+}
+
+function productImage(product?: Product) {
+  return normalizeImageUrl(product?.imageUrl, '/static/legacy/product-assets/images/product-main.png')
+}
+
+function brandLogo(product?: Product) {
+  return normalizeImageUrl(product?.brandLogoUrl, '')
+}
+
+function brandInitial(value?: string) {
+  return String(value || '品').replace(/^PRAMY\/?/i, 'P').slice(0, 1).toUpperCase()
+}
+
+function teamAvatar(product?: Product) {
+  return normalizeImageUrl(product?.teamAvatarUrl, '/static/mine/images/default-avatar.png')
+}
+
+function rankAvatar(ranking: number) {
+  return `/static/legacy/product-assets/images/rank-${Math.min(Math.max(Number(ranking || 1), 1), 5)}.png`
 }
 
 function statusText(status?: string) {
   if (status === 'price_voting') return '价格投票中'
   if (status === 'live_preview') return '直播预告'
   return '征集中'
+}
+
+function openProductLink() {
+  const url = featured.value?.sourceUrl || ''
+  if (!url) return
+  // #ifdef H5
+  window.open(url, '_blank')
+  // #endif
+  // #ifndef H5
+  uni.setClipboardData({
+    data: url,
+    success: () => toast('商品链接已复制，请在浏览器打开')
+  })
+  // #endif
 }
 
 async function handleWant() {
@@ -185,7 +287,37 @@ async function handleWant() {
     await load()
   } catch (error) {
     if (error instanceof ApiError && error.statusCode === 401) requireLogin()
-    else toast('操作失败')
+    else toast(error instanceof ApiError && error.message ? error.message : '操作失败')
+  }
+}
+
+async function goProductAction(type: 'feedback' | 'upload') {
+  if (!featured.value) return
+  const url = type === 'feedback'
+    ? `/pages/feedback/index?productId=${featured.value.id}`
+    : `/pages/upload/index?productId=${featured.value.id}`
+  try {
+    await joinProduct(featured.value.id, 'join')
+    go(url)
+  } catch (error) {
+    if (error instanceof ApiError && error.statusCode === 401) requireLogin(url)
+    else toast(error instanceof ApiError && error.message ? error.message : '操作失败')
+  }
+}
+
+async function handlePriceVote(option: string) {
+  if (!featured.value) return
+  try {
+    const data = await voteProductPrice(featured.value.id, option)
+    selectedPrice.value = data.myPriceVote || option
+    priceVotes.value = data.priceVotes || []
+    rankers.value = data.leaderboard || []
+    myRank.value = data.myRank || { ranking: 0, score: 0 }
+    toast('投票已记录')
+  } catch (error) {
+    if (error instanceof ApiError && error.statusCode === 401) requireLogin()
+    else if (error instanceof ApiError && error.message) toast(error.message)
+    else toast('投票失败')
   }
 }
 
@@ -220,9 +352,15 @@ function stripQuery(url: string) {
 }
 
 .back {
+  width: 64rpx;
+  height: 64rpx;
   color: #21140f;
-  font-size: 64rpx;
+  font-size: 50rpx;
   line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
 .page-title {
@@ -257,14 +395,49 @@ function stripQuery(url: string) {
   margin-top: 28rpx;
   display: grid;
   grid-template-columns: 300rpx minmax(0, 1fr);
-  gap: 32rpx;
+  gap: 30rpx;
+  align-items: start;
+}
+
+.visual-column {
+  width: 300rpx;
+  min-width: 0;
+}
+
+.photo-shell {
+  position: relative;
+  width: 300rpx;
+  min-height: 360rpx;
+  padding: 10rpx;
+  border-radius: 24rpx;
+  background: #fff;
+  border: 1rpx solid #f0ded6;
+  box-shadow: 0 18rpx 42rpx rgba(88, 42, 22, .09);
+  box-sizing: border-box;
 }
 
 .main-photo {
-  width: 300rpx;
-  height: 360rpx;
+  width: 280rpx;
+  height: 340rpx;
   border-radius: 18rpx;
   background: #edf2e8;
+}
+
+.photo-badge {
+  position: absolute;
+  left: 24rpx;
+  top: 24rpx;
+  min-height: 46rpx;
+  padding: 0 18rpx;
+  border-radius: 999rpx;
+  background: #dff4d9;
+  color: #208a35;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23rpx;
+  font-weight: 950;
+  box-shadow: 0 10rpx 22rpx rgba(27, 118, 51, .12);
 }
 
 .hero-info {
@@ -283,24 +456,108 @@ function stripQuery(url: string) {
   font-weight: 900;
 }
 
-.hero-name {
-  display: block;
-  margin-top: 22rpx;
-  font-size: 42rpx;
-  line-height: 1.18;
+.brand-strip {
+  display: flex;
+  max-width: 100%;
+  min-height: 72rpx;
+  padding: 8rpx 16rpx 8rpx 10rpx;
+  border: 1rpx solid #efd8ce;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, #fffaf7, #fff1ea);
+  align-items: center;
+  gap: 14rpx;
+  box-sizing: border-box;
+  box-shadow: 0 10rpx 24rpx rgba(118, 59, 35, .07);
+}
+
+.brand-logo-box {
+  flex: 0 0 124rpx;
+  width: 124rpx;
+  height: 56rpx;
+  border-radius: 999rpx;
+  background: #fff;
+  border: 1rpx solid #f1ded7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.brand-logo-box image {
+  width: 104rpx;
+  height: 40rpx;
+}
+
+.brand-logo-box text {
+  color: #9b5f3f;
+  font-size: 25rpx;
   font-weight: 950;
 }
 
-.subtitle {
-  display: block;
+.brand-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rpx;
+}
+
+.brand-copy text:first-child {
+  color: #b89482;
+  font-size: 19rpx;
+  font-weight: 850;
+}
+
+.brand-copy text:last-child {
+  min-width: 0;
+  color: #9b5f3f;
+  font-size: 25rpx;
+  font-weight: 950;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10rpx;
   margin-top: 16rpx;
-  color: #6f625b;
+}
+
+.product-metrics view {
+  min-width: 0;
+  min-height: 76rpx;
+  padding: 10rpx 6rpx;
+  border-radius: 14rpx;
+  background: #fff;
+  border: 1rpx solid #f0ded6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.product-metrics text:first-child {
+  color: #321f18;
   font-size: 28rpx;
+  font-weight: 950;
+  line-height: 1;
+}
+
+.product-metrics text:last-child {
+  margin-top: 6rpx;
+  color: #8a766f;
+  font-size: 20rpx;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 .faces,
 .counts {
-  margin-top: 22rpx;
+  margin-top: 18rpx;
   display: flex;
   align-items: center;
   gap: 10rpx;
@@ -319,6 +576,9 @@ function stripQuery(url: string) {
 
 .faces text {
   margin-left: 16rpx;
+  color: #6f625b;
+  font-size: 23rpx;
+  font-weight: 800;
 }
 
 .counts {
@@ -343,7 +603,7 @@ function stripQuery(url: string) {
   font-weight: 850;
 }
 
-.bonus-box b {
+.bonus-amount {
   display: block;
   margin-top: 6rpx;
   color: #ff514c;
@@ -443,27 +703,36 @@ function stripQuery(url: string) {
 
 .card-title,
 .rank-head text,
-.feedback-head text {
+.feedback-title > text:first-child {
   font-size: 32rpx;
   font-weight: 950;
 }
 
+.card-title,
 .feedback-head {
   min-width: 0;
 }
 
-.feedback-head > text {
+.card-title,
+.feedback-title {
   flex: 1 1 auto;
   min-width: 0;
-  display: block;
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+  overflow: hidden;
+}
+
+.card-title > text:first-child,
+.feedback-title > text:first-child {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 30rpx;
 }
 
-.card-title b,
-.feedback-head b {
+.title-note {
+  flex: 0 0 auto;
   color: #7c6f68;
   font-size: 22rpx;
   font-weight: 500;
@@ -569,10 +838,15 @@ function stripQuery(url: string) {
 }
 
 .feedback-head button {
-  width: 168rpx;
+  width: 232rpx;
+  padding: 0 8rpx;
   color: #d9821f;
   font-size: 24rpx;
   font-weight: 850;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
   text-align: right;
 }
 
@@ -581,6 +855,17 @@ function stripQuery(url: string) {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 8rpx;
+}
+
+.empty-rank {
+  margin-top: 18rpx;
+  padding: 22rpx;
+  border-radius: 18rpx;
+  background: #fff8f3;
+  color: #806f66;
+  font-size: 25rpx;
+  line-height: 1.45;
+  text-align: center;
 }
 
 .ranker {
@@ -632,7 +917,7 @@ function stripQuery(url: string) {
 }
 
 .ranker > text,
-.ranker > b {
+.rank-score {
   display: block;
 }
 
@@ -645,7 +930,7 @@ function stripQuery(url: string) {
   white-space: nowrap;
 }
 
-.ranker > b {
+.rank-score {
   margin-top: 6rpx;
   font-size: 25rpx;
   color: #1f120d;
@@ -657,16 +942,25 @@ function stripQuery(url: string) {
   border-radius: 16rpx;
   background: #fff0ef;
   font-size: 28rpx;
+  min-width: 0;
 }
 
-.my-rank b {
+.my-rank-item {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.my-rank-value {
   color: #ff514c;
+  font-weight: 900;
 }
 
 .feedback-row {
   min-height: 92rpx;
   display: grid;
-  grid-template-columns: 56rpx minmax(0, 1fr) auto;
+  grid-template-columns: 56rpx minmax(0, 1fr) minmax(180rpx, 230rpx);
   gap: 16rpx;
   align-items: center;
   border-top: 1rpx solid #f0ded6;
@@ -690,61 +984,100 @@ function stripQuery(url: string) {
 .row-icon.blue { color: #4f79b8; background: #eaf1ff; }
 .row-icon.red { color: #ef4f52; background: #fff0ef; }
 
-.feedback-row text:nth-child(2) {
+.feedback-row-title {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  overflow: hidden;
+}
+
+.feedback-row-title text:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 28rpx;
   font-weight: 850;
 }
 
-.feedback-row text:nth-child(2) b {
+.required-mark {
+  flex: 0 0 auto;
   color: #ef4f52;
+  font-size: 28rpx;
+  font-weight: 950;
 }
 
 .feedback-row text:nth-child(3) {
+  min-width: 0;
   color: #9a918c;
   font-size: 25rpx;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cert-banner {
   position: relative;
-  min-height: 176rpx;
+  min-height: 180rpx;
+  padding: 26rpx 222rpx 26rpx 30rpx;
+  display: flex;
+  align-items: center;
   overflow: hidden;
+  background: linear-gradient(105deg, #fffaf0 0%, #fff2df 64%, #ffe8c8 100%);
+  box-sizing: border-box;
 }
 
-.cert-banner image {
+.cert-banner .cert-art {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  right: 18rpx;
+  top: 18rpx;
+  width: 184rpx;
+  height: 144rpx;
+  border-radius: 12rpx;
+  opacity: .92;
 }
 
-.cert-banner view {
+.cert-banner .cert-copy {
   position: relative;
   z-index: 1;
-  width: 58%;
-  padding: 28rpx 24rpx 26rpx 30rpx;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-.cert-banner text,
-.cert-banner b {
+.cert-kicker,
+.cert-title,
+.cert-sub {
   display: block;
-}
-
-.cert-banner text {
-  color: #8a5b26;
-  font-size: 23rpx;
-  line-height: 1.25;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.cert-banner b {
+.cert-kicker {
+  color: #9a5c23;
+  font-size: 24rpx;
+  line-height: 1.2;
+  font-weight: 850;
+}
+
+.cert-title {
   margin: 10rpx 0;
   color: #231610;
-  font-size: 32rpx;
-  line-height: 1.12;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 34rpx;
+  line-height: 1.18;
+  font-weight: 950;
 }
+
+.cert-sub {
+  color: #8a5b26;
+  font-size: 24rpx;
+  line-height: 1.25;
+}
+
 </style>

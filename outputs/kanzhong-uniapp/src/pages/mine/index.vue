@@ -7,6 +7,7 @@
       </view>
       <button class="bell" @tap="go('/pages/messages/index')">
         <image src="/static/mine/icons/bell.png" mode="aspectFit" />
+        <text v-if="unreadCount">{{ unreadCount > 99 ? '99+' : unreadCount }}</text>
       </button>
     </view>
 
@@ -28,8 +29,8 @@
 
         <view class="auth-form">
           <view class="auth-input-row">
-            <text>手机号</text>
-            <input v-model="authForm.phone" type="number" maxlength="11" placeholder="请输入手机号" />
+            <text>用户名</text>
+            <input v-model="authForm.phone" maxlength="32" placeholder="请输入用户名" />
           </view>
           <view class="auth-input-row">
             <text>密码</text>
@@ -65,7 +66,9 @@
     <block v-else>
     <view class="profile-card">
       <view class="profile-head">
-        <image class="avatar" :src="user.avatarUrl || '/static/mine/images/default-avatar.png'" mode="aspectFill" />
+        <view class="avatar-entry" @tap="goLoginOrProfile()">
+          <image class="avatar" :src="normalizeImageUrl(user.avatarUrl, '/static/mine/images/default-avatar.png')" mode="aspectFill" />
+        </view>
         <view class="profile-copy">
           <view class="name-row">
             <text class="name">{{ user.nickname || '未登录用户' }}</text>
@@ -73,7 +76,6 @@
           </view>
           <text class="bio">认真生活，热爱分享好物 ✎</text>
         </view>
-        <button class="profile-btn" @tap="goLoginOrProfile">个人资料 〉</button>
       </view>
       <view class="stat-grid">
         <view v-for="item in stats" :key="item.label" class="stat">
@@ -82,49 +84,20 @@
           <b>{{ item.value }}</b>
         </view>
       </view>
-      <button v-if="user.role === 'admin'" class="admin-team-entry" @tap="go('/pages/admin-teams/index')">
-        <text>管理小队</text>
-        <b>添加 / 删除 / 设置队长 〉</b>
-      </button>
-    </view>
-
-    <view class="section-head">
-      <text>我加入的小队</text>
-      <button @tap="go('/pages/team/index')">全部小队 〉</button>
-    </view>
-    <view class="joined-card">
-      <view v-for="(team, index) in joinedTeams.slice(0, 3)" :key="team.id" class="team-row">
-        <image :src="teamAvatar(index)" mode="aspectFill" />
-        <view class="team-copy">
-          <view class="team-name-line">
-            <text>{{ team.name }}</text>
-            <b>{{ team.role === 'leader' ? '队长' : '队员' }}</b>
-          </view>
-          <text class="members">{{ Number(team.memberCount || 0) }}位队员</text>
-          <view class="metrics">
-            <view><text>本月奖金</text><b class="red">¥{{ Number(team.bonusPool || 0).toFixed(0) }}</b></view>
-            <view><text>我的贡献</text><b>{{ Number(team.contribution || 0) }}</b></view>
-            <view><text>我的排名</text><b>{{ team.ranking || '-' }}</b></view>
-            <view><text>活动产品</text><b>{{ Number(team.activeProducts || 0) }}/{{ Number(team.monthlyProductLimit || 10) }}</b></view>
-          </view>
-        </view>
-        <button @tap="go('/pages/team/index')">进入小队</button>
-      </view>
     </view>
 
     <view v-if="claim" class="souvenir-card">
-      <text class="souvenir-kicker">待领取的小队纪念品</text>
+      <text class="souvenir-kicker">我的小队纪念品</text>
       <image class="confetti" src="/static/mine/icons/confetti-ribbon.png" mode="aspectFit" />
-      <image class="souvenir-photo" :src="claim.imageUrl || '/static/mine/images/souvenir-cup.png'" mode="aspectFill" />
+      <image class="souvenir-photo" :src="normalizeImageUrl(claim.imageUrl, '/static/mine/images/souvenir-cup.png')" mode="aspectFill" />
       <view class="souvenir-copy">
-        <text class="souvenir-title">{{ claim.name || '小凤暖心纪念杯' }}</text>
+        <text class="souvenir-title">{{ claim.name || '小队纪念品' }}</text>
         <text class="limit">限量{{ claim.quotaTotal || 30 }}份</text>
-        <view class="check"><image src="/static/mine/icons/check-circle.png" mode="aspectFit" /><text>提交真实反馈（已完成）</text></view>
-        <view class="check"><image src="/static/mine/icons/check-circle.png" mode="aspectFit" /><text>上传产品实拍（已完成）</text></view>
-        <text class="done">完成条件，可申请领取</text>
+        <view class="check"><image src="/static/mine/icons/check-circle.png" mode="aspectFit" /><text>领取状态：{{ claimStatusText(claim.status) }}</text></view>
+        <text class="done">可在消息中心查看发放进度</text>
       </view>
       <view class="claim">
-        <button @tap="go('/pages/souvenir/index')">申请领取</button>
+        <button @tap="go('/pages/souvenir/index')">查看详情</button>
         <text>剩余名额：{{ claim.quotaLeft || 0 }}份</text>
       </view>
     </view>
@@ -133,20 +106,20 @@
       <text>我的荣誉证书</text>
       <button @tap="go('/pages/certificates/index')">全部证书 〉</button>
     </view>
-    <view class="cert-card">
+    <view v-if="certCards.length" class="cert-card">
       <scroll-view
         class="cert-scroll"
         scroll-x
         enable-flex
         show-scrollbar="false"
         :scroll-left="certScrollLeft"
-        @touchstart="startCertDrag"
+        @touchstart="startCertDrag($event)"
         @touchmove.stop.prevent="moveCertDrag"
-        @touchend="endCertDrag"
-        @mousedown="startCertDrag"
-        @mousemove="moveCertDrag"
-        @mouseup="endCertDrag"
-        @mouseleave="endCertDrag"
+        @touchend="endCertDrag($event)"
+        @mousedown="startCertDrag($event)"
+        @mousemove="moveCertDrag($event)"
+        @mouseup="endCertDrag($event)"
+        @mouseleave="endCertDrag($event)"
       >
         <view class="cert-track">
           <view v-for="(cert, index) in certCards" :key="`${cert.title}-${index}`" class="cert" :class="cert.kind">
@@ -158,6 +131,10 @@
         </view>
       </scroll-view>
       <view class="dots"><i class="on" /><i /><i /></view>
+    </view>
+    <view v-else class="empty-card">
+      <text>还没有获得证书</text>
+      <button class="ghost-btn" @tap="go('/pages/feedback/index')">去提交反馈</button>
     </view>
 
     <view class="section-head">
@@ -175,6 +152,19 @@
         <button>去完成</button>
       </view>
     </view>
+
+    <view class="bottom-tools">
+      <button class="bottom-tool-card" @tap="go('/pages/mine-tools/index')">
+        <view class="bottom-tool-icon">
+          <image src="/static/mine/icons/settings.png" mode="aspectFit" />
+        </view>
+        <view class="bottom-tool-copy">
+          <text>管理与记录</text>
+          <b>{{ user.role === 'admin' || user.role === 'captain' ? '后台、形象照、我的记录' : '反馈、实拍、纪念品进度' }}</b>
+        </view>
+        <text class="bottom-tool-arrow">〉</text>
+      </button>
+    </view>
     </block>
 
   </view>
@@ -183,15 +173,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
-import { getMineSummary, loginOrRegister, type Certificate, type SouvenirClaim, type Team, type User } from '../../api/dui'
-import { getCachedUser, getToken, setSession } from '../../api/request'
-import { toast } from '../../utils/nativeData'
+import { getMineSummary, getUnreadMessageCount, login, register, type Certificate, type SouvenirClaim, type Team, type User } from '../../api/dui'
+import { ApiError, getCachedUser, getToken, setSession } from '../../api/request'
+import { normalizeImageUrl, toast } from '../../utils/nativeData'
 
 const defaultUser: User = { id: 0, nickname: '未登录用户', levelName: '体验会员', role: 'member' }
 const user = ref<User>(getCachedUser<User>() || defaultUser)
 const teams = ref<Team[]>([])
 const certificates = ref<Certificate[]>([])
 const claims = ref<SouvenirClaim[]>([])
+const unreadCount = ref(0)
 const hasToken = ref(Boolean(getToken()))
 const authMode = ref<'login' | 'register'>('login')
 const authAgreementAccepted = ref(false)
@@ -210,7 +201,6 @@ const tasks = [
   { title: '上传产品实拍', desc: '拍下你正在使用的产品照片', score: 10, icon: '/static/mine/icons/task-camera.png', url: '/pages/upload/index' },
   { title: '购物截图（选填）', desc: '上传购物截图，帮助队长确认真实使用', score: 10, icon: '/static/mine/icons/task-receipt.png', url: '/pages/upload/index' }
 ]
-
 onShow(load)
 
 const joinedTeams = computed(() => teams.value.filter(team => Number(team.joined) === 1 || Boolean(team.role)))
@@ -218,16 +208,16 @@ const claim = computed(() => claims.value[0])
 const totalContribution = computed(() => joinedTeams.value.reduce((sum, team) => sum + Number(team.contribution || 0), 0))
 const stats = computed(() => [
   { label: '已加入小队', value: joinedTeams.value.length, icon: '/static/mine/icons/joined-teams.png' },
-  { label: '本月总贡献', value: totalContribution.value || 286, icon: '/static/mine/icons/star.png' },
-  { label: '获得证书', value: certificates.value.length || 2, icon: '/static/mine/icons/shield-star.png' },
-  { label: '待领纪念品', value: claims.value.length || 1, icon: '/static/mine/icons/gift.png' }
+  { label: '本月总贡献', value: totalContribution.value, icon: '/static/mine/icons/star.png' },
+  { label: '获得证书', value: certificates.value.length, icon: '/static/mine/icons/shield-star.png' },
+  { label: '纪念品记录', value: claims.value.length, icon: '/static/mine/icons/gift.png' }
 ])
-const certCards = computed(() => [
-  { title: '真实体验官', team: '小凤小队', date: '2024.05.15 获得', kind: 'gold' },
-  { title: '认证真实体验官', team: '娜姐小队', date: '2024.05.20 获得', kind: 'purple' },
-  { title: '小队贡献之星', team: '达成条件后解锁', date: '', kind: 'locked' }
-])
-
+const certCards = computed(() => certificates.value.map((cert, index) => ({
+  title: cert.title,
+  team: cert.teamName || '看中小队',
+  date: cert.issuedAt ? `${formatDate(cert.issuedAt)} 获得` : `${Number(cert.progress || 0)}/${Number(cert.requiredCount || 0)} 进度`,
+  kind: cert.status === 'unlocked' || cert.status === 'approved' ? (index % 2 === 0 ? 'gold' : 'purple') : 'locked'
+})))
 function pointerX(event: any) {
   return event?.touches?.[0]?.clientX ?? event?.changedTouches?.[0]?.clientX ?? event?.clientX ?? 0
 }
@@ -253,26 +243,39 @@ async function load() {
     teams.value = []
     certificates.value = []
     claims.value = []
+    unreadCount.value = 0
     return
   }
 
   try {
-    const data = await getMineSummary()
+    const [data, unread] = await Promise.all([getMineSummary(), getUnreadMessageCount()])
     user.value = data.user
     teams.value = data.teams || []
     certificates.value = data.certificates || []
     claims.value = data.claims || []
+    unreadCount.value = Number(unread.unreadCount || 0)
   } catch {
     toast('我的数据加载失败')
   }
 }
 
-function teamAvatar(index: number) {
-  return ['/static/mine/images/leader-xiaofeng.png', '/static/mine/images/leader-najie.png', '/static/mine/images/leader-hongjie.png'][index % 3]
+function claimStatusText(status?: string) {
+  if (status === 'submitted') return '已提交'
+  if (status === 'approved') return '已通过'
+  if (status === 'shipped') return '已发放'
+  if (status === 'rejected') return '未通过'
+  return status || '处理中'
+}
+
+function formatDate(value: string) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  const pad = (num: number) => String(num).padStart(2, '0')
+  return `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())}`
 }
 
 function goLoginOrProfile() {
-  uni.navigateTo({ url: hasToken.value ? '/pages/native-page/index?key=profile' : '/pages/login/index' })
+  uni.navigateTo({ url: hasToken.value ? '/pages/profile/index' : '/pages/login/index' })
 }
 
 function setAuthMode(mode: 'login' | 'register') {
@@ -292,8 +295,9 @@ async function submitAuth() {
     toast('请先同意用户协议和隐私政策')
     return
   }
-  if (!/^1\d{10}$/.test(authForm.value.phone)) {
-    toast('请输入正确手机号')
+  const username = authForm.value.phone.trim()
+  if (username.length < 2 || username.length > 32) {
+    toast('请输入 2-32 位用户名')
     return
   }
   if (authForm.value.password.length < 6) {
@@ -307,17 +311,25 @@ async function submitAuth() {
 
   authLoading.value = true
   try {
-    const session = await loginOrRegister({
-      phone: authForm.value.phone,
-      password: authForm.value.password,
-      ...(authMode.value === 'register' ? { nickname: authForm.value.nickname, inviteCode: authForm.value.inviteCode } : {})
-    })
+    const session = authMode.value === 'login'
+      ? await login({
+        phone: username,
+        password: authForm.value.password
+      })
+      : await register({
+        phone: username,
+        password: authForm.value.password,
+        nickname: authForm.value.nickname,
+        inviteCode: authForm.value.inviteCode
+      })
     setSession(session.token, session.user)
     hasToken.value = true
     toast(authMode.value === 'login' ? '登录成功' : '注册成功')
     await load()
-  } catch {
-    toast(authMode.value === 'login' ? '登录失败，请检查信息' : '注册失败，请检查信息')
+  } catch (error) {
+    toast(error instanceof ApiError && error.message
+      ? error.message
+      : (authMode.value === 'login' ? '登录失败，请检查信息' : '注册失败，请检查信息'))
   } finally {
     authLoading.value = false
   }
@@ -382,9 +394,48 @@ function stripQuery(url: string) {
   height: 34rpx;
 }
 
+.bell {
+  position: relative;
+  width: 76rpx;
+  height: 76rpx;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .78);
+  border: 1rpx solid #f1dfd7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
 .bell image {
   width: 42rpx;
   height: 42rpx;
+}
+
+.bell text {
+  position: absolute;
+  right: 0;
+  top: 0;
+  min-width: 30rpx;
+  height: 30rpx;
+  padding: 0 6rpx;
+  border-radius: 999rpx;
+  background: #ff5a58;
+  border: 3rpx solid #fff;
+  box-sizing: border-box;
+  color: #fff;
+  font-size: 17rpx;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-shadow: 0 4rpx 10rpx rgba(255, 90, 88, .28);
+}
+
+.bell::after {
+  border: 0;
 }
 
 .auth-banner {
@@ -619,15 +670,34 @@ function stripQuery(url: string) {
 }
 
 .profile-card,
-.joined-card,
 .souvenir-card,
 .cert-card,
-.tasks-card {
+.empty-card,
+.tasks-card,
+.bottom-tools {
   border: 1rpx solid #f0ded6;
   border-radius: 20rpx;
   background: rgba(255, 255, 255, .9);
   box-shadow: 0 14rpx 38rpx rgba(98, 48, 28, .08);
   overflow: hidden;
+}
+
+.empty-card {
+  min-height: 148rpx;
+  padding: 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+  color: #75675f;
+  font-size: 27rpx;
+}
+
+.empty-card .ghost-btn {
+  min-width: 168rpx;
+  height: 62rpx;
+  padding: 0 22rpx;
+  font-size: 25rpx;
 }
 
 .profile-card {
@@ -642,10 +712,35 @@ function stripQuery(url: string) {
   align-items: start;
 }
 
+.avatar-entry {
+  position: relative;
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  box-shadow: 0 8rpx 22rpx rgba(87, 43, 25, .12);
+}
+
+.avatar-entry:active {
+  opacity: .82;
+}
+
+.avatar-entry::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 50%;
+  border: 4rpx solid #fff;
+  background: #ef4f52;
+}
+
 .avatar {
   width: 112rpx;
   height: 112rpx;
   border-radius: 50%;
+  display: block;
 }
 
 .name-row {
@@ -681,36 +776,6 @@ function stripQuery(url: string) {
   margin-top: 14rpx;
   color: #665851;
   font-size: 27rpx;
-}
-
-.profile-btn {
-  grid-column: 2;
-  justify-self: start;
-  width: 156rpx;
-  height: 58rpx;
-  margin-top: -8rpx;
-  padding: 0;
-  border-radius: 999rpx;
-  border: 1rpx solid #eadbd2;
-  background: #fffaf6;
-  color: #44352f;
-  font-size: 25rpx;
-  font-weight: 850;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  overflow: hidden;
-  outline: none;
-}
-
-.profile-btn::after {
-  border: 0;
-}
-
-.profile-btn:active {
-  background: #fff0e8;
 }
 
 .stat-grid {
@@ -749,42 +814,6 @@ function stripQuery(url: string) {
   font-size: 38rpx;
 }
 
-.admin-team-entry {
-  width: calc(100% - 32rpx);
-  min-height: 76rpx;
-  margin: 18rpx 16rpx 20rpx;
-  padding: 0 24rpx;
-  border-radius: 18rpx;
-  background: #fff4f2;
-  border: 1rpx solid #ffd1cc;
-  color: #ef4f52;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18rpx;
-  box-sizing: border-box;
-  line-height: 1;
-}
-
-.admin-team-entry text {
-  font-size: 27rpx;
-  font-weight: 950;
-}
-
-.admin-team-entry b {
-  min-width: 0;
-  color: #9b6a50;
-  font-size: 23rpx;
-  font-weight: 800;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.admin-team-entry::after {
-  border: 0;
-}
-
 .section-head {
   margin: 34rpx 4rpx 16rpx;
   display: flex;
@@ -808,103 +837,6 @@ function stripQuery(url: string) {
   color: #8f6d5c;
   font-size: 24rpx;
   white-space: nowrap;
-}
-
-.team-row {
-  display: grid;
-  grid-template-columns: 86rpx minmax(0, 1fr) 132rpx;
-  gap: 18rpx;
-  padding: 22rpx 22rpx;
-  border-bottom: 1rpx solid #f1e4dd;
-  align-items: center;
-}
-
-.team-row:last-child {
-  border-bottom: 0;
-}
-
-.team-row > image {
-  width: 82rpx;
-  height: 82rpx;
-  border-radius: 50%;
-}
-
-.team-name-line {
-  display: flex;
-  gap: 10rpx;
-  align-items: center;
-  min-width: 0;
-}
-
-.team-name-line text {
-  min-width: 0;
-  overflow: visible;
-  text-overflow: clip;
-  white-space: normal;
-  word-break: break-all;
-  line-height: 1.25;
-  font-size: 31rpx;
-  font-weight: 950;
-}
-
-.team-name-line b {
-  padding: 3rpx 8rpx;
-  border: 1rpx solid #ffbbb5;
-  border-radius: 8rpx;
-  color: #ff6a62;
-  font-size: 22rpx;
-}
-
-.members {
-  display: block;
-  margin-top: 6rpx;
-  color: #75675f;
-  font-size: 23rpx;
-}
-
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10rpx;
-  margin-top: 10rpx;
-}
-
-.metrics text {
-  display: block;
-  min-width: 0;
-  color: #7b6d65;
-  font-size: 22rpx;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.metrics b {
-  display: block;
-  min-width: 0;
-  margin-top: 3rpx;
-  font-size: 25rpx;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.metrics .red {
-  color: #ef4f52;
-}
-
-.team-row button,
-.team-row uni-button {
-  width: 132rpx;
-  height: 62rpx;
-  padding: 0;
-  border-radius: 999rpx;
-  background: #ff514c;
-  color: #fff;
-  font-size: 24rpx;
-  font-weight: 900;
-  white-space: nowrap;
-  box-shadow: 0 10rpx 22rpx rgba(239, 79, 82, .18);
 }
 
 .souvenir-card {
@@ -1174,4 +1106,85 @@ function stripQuery(url: string) {
   font-weight: 850;
   white-space: nowrap;
 }
+
+.bottom-tools {
+  margin-top: 28rpx;
+  padding: 12rpx;
+  background: rgba(255, 255, 255, .68);
+  box-shadow: none;
+}
+
+.bottom-tool-card {
+  width: 100%;
+  min-height: 104rpx;
+  padding: 0 20rpx;
+  border-radius: 18rpx;
+  border: 1rpx solid #f2ded5;
+  background: linear-gradient(135deg, #fffaf7 0%, #fff3ee 100%);
+  color: #2c1711;
+  display: grid;
+  grid-template-columns: 54rpx minmax(0, 1fr) 32rpx;
+  gap: 16rpx;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.bottom-tool-card:active {
+  opacity: .88;
+}
+
+.bottom-tool-icon {
+  width: 54rpx;
+  height: 54rpx;
+  border-radius: 18rpx;
+  background: #ff6266;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 18rpx rgba(239, 79, 82, .16);
+}
+
+.bottom-tool-icon image {
+  width: 32rpx;
+  height: 32rpx;
+  filter: brightness(0) invert(1);
+}
+
+.bottom-tool-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8rpx;
+}
+
+.bottom-tool-copy text {
+  max-width: 100%;
+  color: #352019;
+  font-size: 28rpx;
+  font-weight: 950;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bottom-tool-copy b {
+  max-width: 100%;
+  color: #8d766d;
+  font-size: 22rpx;
+  font-weight: 750;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bottom-tool-arrow {
+  color: #d76863;
+  font-size: 30rpx;
+  font-weight: 950;
+  line-height: 1;
+  text-align: right;
+}
+
 </style>

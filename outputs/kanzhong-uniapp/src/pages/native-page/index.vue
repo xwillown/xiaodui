@@ -14,7 +14,7 @@
           <text class="settings-title">账号设置</text>
           <text class="settings-desc">退出后需要重新登录才能查看小队身份。</text>
         </view>
-        <button class="logout-btn" @tap="handleLogout">退出登录</button>
+        <button class="logout-btn" @tap="handleLogout()">退出登录</button>
       </view>
     </KzCard>
   </view>
@@ -37,36 +37,36 @@ const pages: Record<string, { title: string; subtitle: string; desc: string; pri
     title: '反馈已提交',
     subtitle: '等待队长审核',
     desc: '审核通过后会增加贡献值，并推动证书和纪念品进度。',
-    primaryText: '查看产品',
-    primaryUrl: '/pages/product/index'
+    primaryText: '查看我的记录',
+    primaryUrl: '/pages/records/index?tab=feedback'
   },
   'upload-success': {
     title: '上传记录已提交',
     subtitle: '资料已进入审核队列',
     desc: '队长会根据实拍图或购物截图确认真实使用情况。',
-    primaryText: '继续写反馈',
-    primaryUrl: '/pages/feedback/index'
+    primaryText: '查看上传记录',
+    primaryUrl: '/pages/records/index?tab=proof'
   },
   'recommend-submit-success': {
     title: '产品推荐已提交',
     subtitle: '等待队长确认',
-    desc: '通过后产品会进入小队产品库或本月活动产品候选。',
-    primaryText: '查看小队',
-    primaryUrl: '/pages/team/index'
+    desc: '通过后产品会进入小队产品库或对外展示候选。',
+    primaryText: '查看推荐记录',
+    primaryUrl: '/pages/records/index?tab=recommend'
   },
   'souvenir-apply-success': {
     title: '领取申请已提交',
     subtitle: '队长确认后进入发放流程',
-    desc: '你可以在消息中心查看领取进度和补充提醒。',
-    primaryText: '消息中心',
-    primaryUrl: '/pages/messages/index'
+    desc: '你可以在我的记录和消息中心查看领取进度和补充提醒。',
+    primaryText: '查看领取记录',
+    primaryUrl: '/pages/records/index?tab=souvenir'
   },
   profile: {
     title: '个人资料',
-    subtitle: '头像、昵称和关注品类',
-    desc: '第一版已接入登录资料，后续可继续扩展头像上传和关注品类编辑。',
-    primaryText: '我的',
-    primaryUrl: '/pages/mine/index'
+    subtitle: '头像、昵称和账号信息',
+    desc: '个人资料已迁移到真实资料页，可以查看和保存昵称、头像等账号信息。',
+    primaryText: '去编辑资料',
+    primaryUrl: '/pages/profile/index'
   },
   default: {
     title: '原生页面',

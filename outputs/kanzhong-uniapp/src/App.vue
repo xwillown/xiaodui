@@ -5,6 +5,7 @@
 <script setup lang="ts">
 import { onLaunch } from '@dcloudio/uni-app'
 import { getBootstrap, getProducts, getTeams } from './api/dui'
+import { getToken } from './api/request'
 import HomePage from './pages/home/index.vue'
 import TeamPage from './pages/team/index.vue'
 import ProductPage from './pages/product/index.vue'
@@ -36,7 +37,7 @@ function warmTabIcons() {
   // #ifdef H5
   tabIconPaths.forEach(src => {
     const image = new Image()
-    image.src = src
+    image.src = `${import.meta.env.BASE_URL}${src.replace(/^\//, '')}`
   })
   // #endif
 
@@ -48,11 +49,12 @@ function warmTabIcons() {
 }
 
 function warmTabData() {
-  Promise.allSettled([
-    getBootstrap(),
+  const tasks = [
     getTeams(),
     getProducts()
-  ]).catch(() => undefined)
+  ]
+  if (getToken()) tasks.push(getBootstrap())
+  Promise.allSettled(tasks).catch(() => undefined)
 }
 </script>
 
@@ -78,16 +80,30 @@ textarea {
   font: inherit;
 }
 
-button {
+button,
+uni-button {
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
   line-height: 1;
   color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  vertical-align: middle;
+  white-space: nowrap;
 }
 
-button::after {
+button image,
+uni-button image {
+  flex: 0 0 auto;
+  display: block;
+}
+
+button::after,
+uni-button::after {
   border: 0;
 }
 

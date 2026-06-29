@@ -18,8 +18,8 @@
 
       <view class="form-list">
         <view class="input-row">
-          <text>手机号</text>
-          <input v-model="form.phone" type="number" maxlength="11" placeholder="请输入手机号" />
+          <text>用户名</text>
+          <input v-model="form.phone" maxlength="32" placeholder="请输入用户名" />
         </view>
         <view class="input-row">
           <text>密码</text>
@@ -54,8 +54,8 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { loginOrRegister } from '../../api/dui'
-import { setSession } from '../../api/request'
+import { login, register } from '../../api/dui'
+import { ApiError, setSession } from '../../api/request'
 
 const loading = ref(false)
 const redirectUrl = ref('/pages/mine/index')
@@ -91,8 +91,9 @@ async function submit() {
     uni.showToast({ title: '请先同意用户协议和隐私政策', icon: 'none' })
     return
   }
-  if (!/^1\d{10}$/.test(form.phone)) {
-    uni.showToast({ title: '请输入正确手机号', icon: 'none' })
+  const username = form.phone.trim()
+  if (username.length < 2 || username.length > 32) {
+    uni.showToast({ title: '请输入 2-32 位用户名', icon: 'none' })
     return
   }
   if (form.password.length < 6) {
@@ -106,15 +107,26 @@ async function submit() {
 
   loading.value = true
   try {
-    const session = await loginOrRegister({
-      phone: form.phone,
-      password: form.password,
-      ...(mode.value === 'register' ? { nickname: form.nickname, inviteCode: form.inviteCode } : {})
-    })
+    const session = mode.value === 'login'
+      ? await login({
+        phone: username,
+        password: form.password
+      })
+      : await register({
+        phone: username,
+        password: form.password,
+        nickname: form.nickname,
+        inviteCode: form.inviteCode
+      })
     setSession(session.token, session.user)
     uni.reLaunch({ url: redirectUrl.value })
   } catch (error) {
-    uni.showToast({ title: '登录失败，请检查信息', icon: 'none' })
+    uni.showToast({
+      title: error instanceof ApiError && error.message
+        ? error.message
+        : (mode.value === 'login' ? '登录失败，请检查信息' : '注册失败，请检查信息'),
+      icon: 'none'
+    })
   } finally {
     loading.value = false
   }

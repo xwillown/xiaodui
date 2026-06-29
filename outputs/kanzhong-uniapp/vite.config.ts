@@ -7,6 +7,7 @@ export default defineConfig({
   plugins: [uni()],
   server: {
     host: '0.0.0.0',
-    port: 5178
+    port: 5178,
+    strictPort: true
   }
 })

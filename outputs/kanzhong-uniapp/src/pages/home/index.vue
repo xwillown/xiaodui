@@ -11,7 +11,7 @@
       <view class="top-actions">
         <button class="bell" @tap="go('/pages/messages/index')">
           <image src="/static/legacy/home-assets/icons/bell.svg" mode="aspectFit" />
-          <text>3</text>
+          <text v-if="unreadCount">{{ unreadCount > 99 ? '99+' : unreadCount }}</text>
         </button>
         <button class="rule-btn" @tap="go('/pages/rules/index')">
           <image src="/static/legacy/home-assets/icons/info.svg" mode="aspectFit" />
@@ -56,10 +56,9 @@
     </view>
 
     <view class="team-grid">
-      <view v-for="(team, index) in teams" :key="team.id" class="team-card" :class="{ joined: isJoined(team) }">
-        <text v-if="isJoined(team)" class="joined-badge">已加入</text>
+      <view v-for="(team, index) in previewTeams" :key="team.id" class="team-card" :class="{ joined: isJoined(team) }">
         <view class="team-main">
-          <image class="team-avatar" :src="homeAvatar(index)" mode="aspectFill" />
+          <image class="team-avatar" :src="homeAvatar(team, index)" mode="aspectFill" />
           <view class="team-info">
             <view class="team-name-row">
               <text class="team-name">{{ team.name }}</text>
@@ -69,15 +68,48 @@
             <text class="money">¥{{ Number(team.bonusPool || 0).toLocaleString() }}</text>
           </view>
         </view>
-        <view class="team-meta">
-          <text>♧ {{ Number(team.memberCount || 0) }}人加入</text>
-          <text>✩ {{ Number(team.activeProducts || 0) || defaultActive(index) }}/10 本月活动</text>
+        <view class="team-foot">
+          <view class="team-meta">
+            <text>♧ {{ Number(team.memberCount || 0) }}人加入</text>
+            <text>✩ {{ Number(team.activeProducts || 0) }}/{{ Number(team.monthlyProductLimit || 0) }} 对外展示</text>
+          </view>
+          <button class="join-btn" @tap="handleTeam(team)">{{ isJoined(team) ? '已加入' : '加入小队' }}</button>
         </view>
-        <button class="join-btn" @tap="handleTeam(team)">{{ isJoined(team) ? '已加入' : '加入小队' }}</button>
       </view>
     </view>
 
-    <button class="more-btn" @tap="go('/pages/team/index')">查看全部带头人⌄</button>
+    <view v-if="showAllTeams && remainingTeams.length" class="team-grid more-team-grid">
+      <view v-for="(team, index) in remainingTeams" :key="team.id" class="team-card" :class="{ joined: isJoined(team) }">
+        <view class="team-main">
+          <image class="team-avatar" :src="homeAvatar(team, index + HOME_TEAM_PREVIEW_COUNT)" mode="aspectFill" />
+          <view class="team-info">
+            <view class="team-name-row">
+              <text class="team-name">{{ team.name }}</text>
+              <text class="leader-tag">♛ 队长</text>
+            </view>
+            <text class="pool-label">本月奖励池</text>
+            <text class="money">¥{{ Number(team.bonusPool || 0).toLocaleString() }}</text>
+          </view>
+        </view>
+        <view class="team-foot">
+          <view class="team-meta">
+            <text>♧ {{ Number(team.memberCount || 0) }}人加入</text>
+            <text>✩ {{ Number(team.activeProducts || 0) }}/{{ Number(team.monthlyProductLimit || 0) }} 对外展示</text>
+          </view>
+          <button class="join-btn" @tap="handleTeam(team)">{{ isJoined(team) ? '已加入' : '加入小队' }}</button>
+        </view>
+      </view>
+    </view>
+
+    <view
+      v-if="teams.length > HOME_TEAM_PREVIEW_COUNT"
+      class="more-btn"
+      :class="{ expanded: showAllTeams }"
+      @tap="toggleAllTeams()"
+    >
+      <text>{{ showAllTeams ? '收起部分带头人' : '查看全部带头人' }}</text>
+      <view class="inline-down" />
+    </view>
 
     <view class="rule-card" @tap="go('/pages/rules/index')">
       <image src="/static/legacy/home-assets/icons/rule-shield.png" mode="aspectFit" />
@@ -94,12 +126,18 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
-import { getBootstrap, joinTeam, leaveTeam, type SouvenirClaim, type Team } from '../../api/dui'
-import { ApiError } from '../../api/request'
-import { requireLogin, toast } from '../../utils/nativeData'
+import { getSouvenirCurrent, getTeams, getUnreadMessageCount, joinTeam, leaveTeam, type SouvenirClaim, type Team } from '../../api/dui'
+import { ApiError, getToken } from '../../api/request'
+import { normalizeImageUrl, requireLogin, toast } from '../../utils/nativeData'
 
 const teams = ref<Team[]>([])
+const previewTeams = ref<Team[]>([])
+const remainingTeams = ref<Team[]>([])
 const souvenir = ref<SouvenirClaim | null>(null)
+const unreadCount = ref(0)
+const showAllTeams = ref(false)
+let lastToggleAt = 0
+const HOME_TEAM_PREVIEW_COUNT = 4
 
 const benefits = [
   { title: '小队奖励池', sub: '每月分配', icon: '/static/legacy/home-assets/icons/feature-pool.png' },
@@ -122,20 +160,34 @@ onShow(load)
 
 async function load() {
   try {
-    const data = await getBootstrap()
-    teams.value = data.teams || []
-    souvenir.value = data.souvenirs?.[0] || null
-  } catch {
-    toast('数据加载失败')
+    const [teamRows, currentSouvenir] = await Promise.all([getTeams(), getSouvenirCurrent()])
+    teams.value = teamRows || []
+    syncDisplayTeams()
+    souvenir.value = currentSouvenir
+    await loadUnreadCount()
+  } catch (error) {
+    if (error instanceof ApiError && error.statusCode === 401) requireLogin('/pages/home/index')
+    else toast('数据加载失败')
   }
 }
 
-function homeAvatar(index: number) {
-  return `/static/legacy/home-assets/images/${avatarFiles[index % avatarFiles.length]}`
+async function loadUnreadCount() {
+  if (!getToken()) {
+    unreadCount.value = 0
+    return
+  }
+  try {
+    const data = await getUnreadMessageCount()
+    unreadCount.value = Number(data.unreadCount || 0)
+  } catch (error) {
+    unreadCount.value = 0
+    if (error instanceof ApiError && error.statusCode === 401) return
+    throw error
+  }
 }
 
-function defaultActive(index: number) {
-  return [6, 5, 7, 6, 5, 6, 4, 5][index % 8]
+function homeAvatar(team: Team, index: number) {
+  return normalizeImageUrl(team.avatarUrl, `/static/legacy/home-assets/images/${avatarFiles[index % avatarFiles.length]}`)
 }
 
 async function handleTeam(team: Team) {
@@ -149,11 +201,11 @@ async function handleTeam(team: Team) {
         if (!res.confirm) return
         try {
           await leaveTeam(team.id)
+          markTeamMembership(team.id, false)
           toast('已退出小队')
-          await load()
         } catch (error) {
           if (error instanceof ApiError && error.statusCode === 401) requireLogin()
-          else toast('退出失败')
+          else toast(error instanceof ApiError && error.message ? error.message : '退出失败')
         }
       }
     })
@@ -161,16 +213,44 @@ async function handleTeam(team: Team) {
   }
   try {
     await joinTeam(team.id)
+    markTeamMembership(team.id, true)
     toast('已加入小队')
-    await load()
   } catch (error) {
     if (error instanceof ApiError && error.statusCode === 401) requireLogin()
-    else toast('加入失败')
+    else toast(error instanceof ApiError && error.message ? error.message : '加入失败')
   }
+}
+
+function markTeamMembership(teamId: number, joined: boolean) {
+  teams.value = teams.value.map((item) => {
+    if (Number(item.id) !== Number(teamId)) return item
+    const alreadyJoined = isJoined(item)
+    const nextMemberCount = Math.max(0, Number(item.memberCount || 0) + (joined && !alreadyJoined ? 1 : !joined && alreadyJoined ? -1 : 0))
+    return {
+      ...item,
+      joined: joined ? 1 : 0,
+      role: joined ? item.role || 'member' : '',
+      memberCount: nextMemberCount
+    }
+  })
+  syncDisplayTeams()
 }
 
 function isJoined(team: Team) {
   return Number(team.joined) === 1 || Boolean(team.role)
+}
+
+function toggleAllTeams() {
+  const now = Date.now()
+  if (now - lastToggleAt < 150) return
+  lastToggleAt = now
+  showAllTeams.value = !showAllTeams.value
+  syncDisplayTeams()
+}
+
+function syncDisplayTeams() {
+  previewTeams.value = teams.value.slice(0, HOME_TEAM_PREVIEW_COUNT)
+  remainingTeams.value = showAllTeams.value ? teams.value.slice(HOME_TEAM_PREVIEW_COUNT) : []
 }
 
 function go(url: string) {
@@ -391,7 +471,8 @@ function stripQuery(url: string) {
   width: 54%;
   min-height: 238rpx;
   padding: 24rpx;
-  background: linear-gradient(90deg, rgba(255, 248, 240, .96) 0%, rgba(255, 248, 240, .82) 76%, rgba(255, 248, 240, 0) 100%);
+  background: #fff8f0;
+  box-shadow: 28rpx 0 34rpx rgba(255, 248, 240, .92);
 }
 
 .kicker {
@@ -477,45 +558,38 @@ function stripQuery(url: string) {
   gap: 18rpx;
 }
 
+.more-team-grid {
+  margin-top: 18rpx;
+}
+
 .team-card {
   position: relative;
-  min-height: 276rpx;
-  padding: 20rpx 20rpx 24rpx;
+  min-height: 0;
+  padding: 18rpx;
   border-radius: 18rpx;
   border: 1rpx solid #f0ded6;
   background: rgba(255, 255, 255, .92);
   box-shadow: 0 10rpx 28rpx rgba(112, 54, 30, .06);
+  overflow: hidden;
 }
 
 .team-card.joined {
-  border-color: #ff8c87;
-  background: linear-gradient(180deg, rgba(255, 240, 239, .96), rgba(255, 255, 255, .95));
-  box-shadow: 0 12rpx 30rpx rgba(239, 79, 82, .12);
-}
-
-.joined-badge {
-  position: absolute;
-  right: 18rpx;
-  top: 18rpx;
-  height: 34rpx;
-  padding: 0 14rpx;
-  border-radius: 999rpx;
-  background: #fff0ef;
-  color: #ef4f52;
-  font-size: 19rpx;
-  font-weight: 900;
-  line-height: 34rpx;
+  border-color: #ffaaa5;
+  background:
+    linear-gradient(180deg, rgba(255, 244, 242, .98), rgba(255, 255, 255, .96));
+  box-shadow: 0 12rpx 28rpx rgba(239, 79, 82, .1);
 }
 
 .team-main {
   display: flex;
-  gap: 16rpx;
+  gap: 14rpx;
   min-width: 0;
+  align-items: center;
 }
 
 .team-avatar {
-  width: 96rpx;
-  height: 96rpx;
+  width: 84rpx;
+  height: 84rpx;
   border-radius: 50%;
   flex: 0 0 auto;
 }
@@ -527,7 +601,7 @@ function stripQuery(url: string) {
 
 .team-name-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 8rpx;
   min-width: 0;
 }
@@ -536,29 +610,21 @@ function stripQuery(url: string) {
   min-width: 0;
   flex: 1;
   max-width: none;
-  overflow: visible;
-  text-overflow: clip;
-  white-space: normal;
-  word-break: break-all;
-  line-height: 1.2;
-  font-size: 29rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.15;
+  font-size: 28rpx;
   font-weight: 950;
 }
 
 .leader-tag {
-  flex: 0 0 auto;
-  margin-top: 2rpx;
-  color: #d99032;
-  background: #fff5df;
-  border-radius: 8rpx;
-  padding: 4rpx 8rpx;
-  font-size: 21rpx;
-  font-weight: 850;
+  display: none;
 }
 
 .pool-label {
   display: block;
-  margin-top: 12rpx;
+  margin-top: 8rpx;
   color: #6f625b;
   font-size: 23rpx;
 }
@@ -567,20 +633,28 @@ function stripQuery(url: string) {
   display: block;
   margin-top: 4rpx;
   color: #ff514c;
-  font-size: 34rpx;
+  font-size: 32rpx;
   line-height: 1;
   font-weight: 950;
 }
 
+.team-foot {
+  margin-top: 16rpx;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12rpx;
+  min-width: 0;
+}
+
 .team-meta {
-  margin-top: 18rpx;
-  padding-right: 142rpx;
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 6rpx;
   color: #77706c;
   font-size: 22rpx;
-  min-height: 64rpx;
 }
 
 .team-meta text {
@@ -592,10 +666,8 @@ function stripQuery(url: string) {
 }
 
 .join-btn {
-  position: absolute;
-  right: 20rpx;
-  bottom: 24rpx;
-  width: 126rpx;
+  flex: 0 0 112rpx;
+  width: 112rpx;
   height: 54rpx;
   padding: 0;
   border-radius: 999rpx;
@@ -612,9 +684,18 @@ function stripQuery(url: string) {
 
 .team-card.joined .join-btn {
   border: 1rpx solid #ffb8b4;
-  background: #fff0ef;
+  background: #fff8f7;
   color: #ef4f52;
   box-shadow: none;
+}
+
+.team-card.joined .team-avatar {
+  border: 4rpx solid #fff;
+  box-shadow: 0 8rpx 18rpx rgba(239, 79, 82, .14);
+}
+
+.team-card.joined .money {
+  color: #d93d42;
 }
 
 .more-btn {
@@ -631,6 +712,7 @@ function stripQuery(url: string) {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 6rpx;
   font-size: 26rpx;
   font-weight: 800;
   line-height: 1;
@@ -638,6 +720,25 @@ function stripQuery(url: string) {
   overflow: hidden;
   text-decoration: none;
   outline: none;
+}
+
+.more-btn text {
+  display: block;
+  line-height: 1;
+}
+
+.more-btn .inline-down {
+  flex: 0 0 auto;
+  width: 14rpx;
+  height: 14rpx;
+  border-right: 3rpx solid currentColor;
+  border-bottom: 3rpx solid currentColor;
+  transform: translateY(-2rpx) rotate(45deg);
+  box-sizing: border-box;
+}
+
+.more-btn.expanded .inline-down {
+  transform: translateY(4rpx) rotate(225deg);
 }
 
 .more-btn::after {

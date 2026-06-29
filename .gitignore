@@ -8,6 +8,10 @@ dist/
 .env
 .env.*
 !.env.example
+logs/
+logs/*.log
+.artifacts/
+.artifacts/*.zip
 work/
 __pycache__/
 *.pyc

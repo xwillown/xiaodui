@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node src/server.js",
+    "start": "node scripts/ensure-env.mjs && node src/server.js",
+    "dev": "node scripts/ensure-env.mjs && node src/server.js",
+    "health": "node scripts/healthcheck.mjs",
     "migrate": "node scripts/migrate.js"
   },
   "dependencies": {

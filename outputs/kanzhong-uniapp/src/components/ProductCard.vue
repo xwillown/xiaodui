@@ -41,7 +41,8 @@ defineEmits<{
 </script>
 
 <style scoped>
-.product-card { display: block; }
+:host { display: block; width: 100%; }
+.product-card { display: block; width: 100%; }
 .body { display: grid; grid-template-columns: 176rpx minmax(0, 1fr); gap: 18rpx; padding: 22rpx; }
 .thumb { width: 176rpx; height: 176rpx; border-radius: 18rpx; background: #f7eee8; }
 .main { min-width: 0; }
